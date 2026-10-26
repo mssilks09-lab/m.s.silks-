@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sarees | MS Silks – The Handloom Heritage</title>
+  <title>Sarees | MS Silks · The Handloom Heritage</title>
   <link rel="icon" href="/assets/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="/assets/favicon-32.png">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -82,8 +82,8 @@
     const heading = q ? `Search: “${q}”` : collection || 'Sarees';
     document.getElementById('title').textContent = heading;
     document.getElementById('crumb').textContent = heading;
-    document.title = `${heading} | MS Silks – The Handloom Heritage`;
-    if (collection === 'MS Vintage') document.getElementById('subtitle').textContent = 'Rare, pre-loved heirloom silks — each one a single piece with a story.';
+    document.title = `${heading} | MS Silks · The Handloom Heritage`;
+    if (collection === 'MS Vintage') document.getElementById('subtitle').textContent = 'Rare, pre-loved heirloom silks, each one a single piece with a story.';
 
     document.getElementById('colour-list').innerHTML = Object.entries(COLOURS)
       .map(([n, c]) => `<label class="check"><input type="checkbox" value="${esc(n)}"><span class="swatch" style="background:${c}"></span>${esc(n)}</label>`).join('');

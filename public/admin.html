@@ -95,7 +95,7 @@
   <main class="container wrap" id="admin-view" hidden>
     <section class="panel">
       <h2 id="form-title">Upload a Saree</h2>
-      <p class="hint">Upload photos and details — it appears on the store immediately.</p>
+      <p class="hint">Upload photos and details. It appears on the store immediately.</p>
       <form id="saree-form">
         <div class="field">
           <label>Saree Images (up to 8 · first = cover)</label>
@@ -106,7 +106,7 @@
           </div>
           <div class="previews" id="previews"></div>
         </div>
-        <div class="field"><label>Saree Name *</label><input name="name" required placeholder="Vintage 01 – Red Kanjeevaram Silk Saree With Gold Zari Border"></div>
+        <div class="field"><label>Saree Name *</label><input name="name" required placeholder="Vintage 01: Red Kanjeevaram Silk Saree With Gold Zari Border"></div>
         <div class="row2">
           <div class="field"><label>Price (₹) *</label><input name="price" type="number" min="0" step="1" required placeholder="45000"></div>
           <div class="field"><label>MRP (₹, optional)</label><input name="mrp" type="number" min="0" step="1" placeholder="52000"></div>
@@ -147,9 +147,9 @@
     let sarees = [], editingId = null, files = [];
 
     const opts = (list, blank) => (blank ? `<option value="">${blank}</option>` : '') + list.map((v) => `<option>${esc(v)}</option>`).join('');
-    $('f-collection').innerHTML = opts(COLLECTIONS, '— None —');
-    $('f-fabric').innerHTML = opts(FABRICS, '— Select —');
-    $('f-colour').innerHTML = opts(Object.keys(COLOURS), '— Select —');
+    $('f-collection').innerHTML = opts(COLLECTIONS, 'None');
+    $('f-fabric').innerHTML = opts(FABRICS, 'Select');
+    $('f-colour').innerHTML = opts(Object.keys(COLOURS), 'Select');
 
     function show(loggedIn) {
       $('login-view').hidden = loggedIn;
@@ -171,9 +171,26 @@
     async function api(url, opts = {}) {
       const r = await fetch(url, { ...opts, headers: { Authorization: 'Bearer ' + token, ...(opts.headers || {}) } });
       if (r.status === 401) { sessionStorage.removeItem('ms_admin'); show(false); throw new Error('Session expired, please log in again'); }
-      const data = await r.json();
-      if (!r.ok) throw new Error(data.error || 'Request failed');
+      const data = await r.json().catch(() => ({}));
+      if (r.status === 413) throw new Error(data.error || 'Photos are too large, please upload fewer or smaller images');
+      if (!r.ok) throw new Error(data.error || 'Request failed (' + r.status + '), please try again');
       return data;
+    }
+
+    // Shrink photos in the browser so uploads stay under the server's request size limit
+    async function compress(file, maxSide = 1600, quality = 0.85) {
+      if (file.type === 'image/gif') return file;
+      try {
+        const bmp = await createImageBitmap(file);
+        const scale = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(bmp.width * scale);
+        canvas.height = Math.round(bmp.height * scale);
+        canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height);
+        const out = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', quality));
+        if (!out || out.size >= file.size) return file;
+        return new File([out], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' });
+      } catch { return file; }
     }
 
     // Image picking + previews
@@ -205,12 +222,12 @@
       const fd = new FormData(e.target);
       fd.delete('images');
       fd.set('sold', e.target.sold.checked ? 'true' : 'false');
-      files.forEach((f) => fd.append('images', f));
       $('submit-btn').disabled = true;
       msg.className = 'msg'; msg.textContent = 'Uploading…';
       try {
+        (await Promise.all(files.map((f) => compress(f)))).forEach((f) => fd.append('images', f));
         await api(editingId ? '/api/sarees/' + editingId : '/api/sarees', { method: editingId ? 'PUT' : 'POST', body: fd });
-        msg.className = 'msg ok'; msg.textContent = editingId ? 'Saree updated ✓' : 'Saree uploaded — now live on the store ✓';
+        msg.className = 'msg ok'; msg.textContent = editingId ? 'Saree updated ✓' : 'Saree uploaded, now live on the store ✓';
         resetForm();
         loadList();
       } catch (err) { msg.className = 'msg err'; msg.textContent = err.message; }
@@ -268,13 +285,15 @@
       }
       if (act === 'del') {
         if (b.dataset.confirm !== '1') { b.dataset.confirm = '1'; b.textContent = 'Confirm?'; setTimeout(() => { b.dataset.confirm = ''; b.textContent = 'Delete'; }, 3000); return; }
-        await api('/api/sarees/' + s.id, { method: 'DELETE' });
+        b.disabled = true; b.textContent = 'Deleting…';
+        try { await api('/api/sarees/' + s.id, { method: 'DELETE' }); }
+        catch (err) { b.disabled = false; b.dataset.confirm = ''; b.textContent = 'Delete'; return alert(err.message); }
         return loadList();
       }
       if (act === 'sold') {
         const fd = new FormData();
         Object.entries({ ...s, sold: !s.sold }).forEach(([k, v]) => k !== 'images' && fd.append(k, v));
-        await api('/api/sarees/' + s.id, { method: 'PUT', body: fd });
+        try { await api('/api/sarees/' + s.id, { method: 'PUT', body: fd }); } catch (err) { return alert(err.message); }
         loadList();
       }
     });

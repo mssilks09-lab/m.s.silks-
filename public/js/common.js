@@ -1,9 +1,9 @@
-// Shop-wide settings — change the WhatsApp number to your business number (country code, no +)
+// Shop-wide settings: change the WhatsApp number to your business number (country code, no +)
 const SHOP = {
   name: 'MS Silks',
   whatsapp: '918610702885',
   phone: '+91 86107 02885',
-  email: 'hello@mssilks.com',
+  email: 'mssilks09@gmail.com',
   address: 'Chennai, Tamil Nadu, India',
 };
 
@@ -44,7 +44,7 @@ function renderHeader(activeCollection = '') {
   <header class="site-header">
     <div class="container header-row">
       <button class="icon-btn menu-toggle" aria-label="Menu" aria-expanded="false" onclick="this.setAttribute('aria-expanded', document.querySelector('.main-nav').classList.toggle('open'))">${ICONS.menu}</button>
-      <a class="brand" href="/" aria-label="MS Silks home"><img src="/assets/logo.jpg" alt="MS Silks — The Handloom Heritage"></a>
+      <a class="brand" href="/" aria-label="MS Silks home"><img src="/assets/logo.jpg" alt="MS Silks, The Handloom Heritage"></a>
       <form class="search-wrap" action="/" method="get">${ICONS.search}<input name="q" placeholder="Search sarees…" aria-label="Search sarees"></form>
       <div class="header-icons">
         <a class="icon-btn" href="${waLink('Hi MS Silks, I would like to know more about your sarees.')}" target="_blank" rel="noopener" aria-label="WhatsApp">${ICONS.whatsapp}</a>
@@ -62,7 +62,7 @@ function renderFooter() {
     <div class="container footer-grid">
       <div>
         <img class="footer-logo" src="/assets/logo.jpg" alt="MS Silks">
-        <p>Handwoven silks from the looms of Kanchipuram, Banaras and beyond — curated for every celebration.</p>
+        <p>Handwoven silks from the looms of Kanchipuram, Banaras and beyond, curated for every celebration.</p>
         <div class="socials">
           <a href="#" aria-label="Facebook">${ICONS.facebook}</a>
           <a href="#" aria-label="Instagram">${ICONS.instagram}</a>

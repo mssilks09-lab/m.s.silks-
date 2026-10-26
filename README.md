@@ -1,4 +1,4 @@
-# MS Silks – The Handloom Heritage
+# MS Silks · The Handloom Heritage
 
 Saree storefront (styled after a listing/category page) with an admin panel for uploading sarees.
 
@@ -13,7 +13,7 @@ Change the password: `set ADMIN_PASSWORD=yourpass && npm start` (Windows cmd) or
 Change WhatsApp number / phone / email in `public/js/common.js` (`SHOP`).
 
 ## Where things live
-- `server.js` – Express API + image uploads (multer)
-- `data/sarees.json` – saree records
-- `uploads/` – uploaded saree photos
-- `public/assets/` – logo, favicon set (from the MS Silks logo)
+- `server.js`: Express API + image uploads (multer)
+- `data/sarees.json`: saree records
+- `uploads/`: uploaded saree photos
+- `public/assets/`: logo, favicon set (from the MS Silks logo)

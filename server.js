@@ -3,6 +3,7 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
+const blob = require('@vercel/blob');
 
 const PORT = process.env.PORT || 3000;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'mssilks@123';
@@ -14,18 +15,49 @@ fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 if (!fs.existsSync(DATA_FILE)) fs.writeFileSync(DATA_FILE, '[]');
 
-const readSarees = () => JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
-const writeSarees = (list) => fs.writeFileSync(DATA_FILE, JSON.stringify(list, null, 2));
+// On Vercel the filesystem is read-only, so data + photos live in Vercel Blob when a token is set.
+// Without a token (plain local run) everything stays in data/ and uploads/.
+const USE_BLOB = !!process.env.BLOB_READ_WRITE_TOKEN;
+// Each save writes a new versioned file (data/sarees-<time>.json); the newest one wins.
+// Overwriting a single blob gives stale reads from the CDN, unique names never do.
+const BLOB_PREFIX = 'data/sarees-';
+const latestFirst = (blobs) => blobs.sort((a, b) => b.pathname.localeCompare(a.pathname));
+
+async function readSarees() {
+  if (!USE_BLOB) return JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
+  const [latest] = latestFirst((await blob.list({ prefix: BLOB_PREFIX })).blobs);
+  if (!latest) return [];
+  const res = await blob.get(latest.url, { access: 'public' });
+  return res ? JSON.parse(await new Response(res.stream).text()) : [];
+}
+async function writeSarees(list) {
+  const json = JSON.stringify(list, null, 2);
+  if (!USE_BLOB) return fs.writeFileSync(DATA_FILE, json);
+  await blob.put(BLOB_PREFIX + String(Date.now()).padStart(15, '0') + '.json', json, {
+    access: 'public', addRandomSuffix: false, contentType: 'application/json',
+  });
+  // Keep the last few versions as a safety net, drop the rest
+  const old = latestFirst((await blob.list({ prefix: BLOB_PREFIX })).blobs).slice(10);
+  if (old.length) await blob.del(old.map((b) => b.url)).catch(() => {});
+}
 
 const upload = multer({
-  storage: multer.diskStorage({
-    destination: UPLOAD_DIR,
-    filename: (req, file, cb) =>
-      cb(null, Date.now() + '-' + crypto.randomBytes(4).toString('hex') + path.extname(file.originalname).toLowerCase()),
-  }),
+  storage: multer.memoryStorage(),
   limits: { fileSize: 10 * 1024 * 1024, files: 8 },
   fileFilter: (req, file, cb) => cb(null, /^image\/(jpeg|png|webp|gif)$/.test(file.mimetype)),
 });
+
+async function saveImages(files = []) {
+  return Promise.all(files.map(async (f) => {
+    const name = Date.now() + '-' + crypto.randomBytes(4).toString('hex') + (path.extname(f.originalname).toLowerCase() || '.jpg');
+    if (USE_BLOB) {
+      const { url } = await blob.put('sarees/' + name, f.buffer, { access: 'public', addRandomSuffix: false, contentType: f.mimetype });
+      return url;
+    }
+    fs.writeFileSync(path.join(UPLOAD_DIR, name), f.buffer);
+    return '/uploads/' + name;
+  }));
+}
 
 // Stateless admin token (derived from the password) so it works across serverless instances
 const ADMIN_TOKEN = crypto.createHmac('sha256', ADMIN_PASSWORD).update('ms-silks-admin').digest('hex');
@@ -35,8 +67,16 @@ function requireAdmin(req, res, next) {
   next();
 }
 
-const removeFiles = (images = []) =>
-  images.forEach((img) => fs.rm(path.join(UPLOAD_DIR, path.basename(img)), { force: true }, () => {}));
+// Best effort: a missing photo must never block a delete/update
+async function removeFiles(images = []) {
+  const remote = images.filter((img) => /^https?:\/\//.test(img));
+  if (remote.length && USE_BLOB) await blob.del(remote).catch(() => {});
+  images.filter((img) => !remote.includes(img))
+    .forEach((img) => fs.rm(path.join(UPLOAD_DIR, path.basename(img)), { force: true }, () => {}));
+}
+
+// Wrap async handlers so failures come back as JSON instead of an HTML error page
+const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
 const app = express();
 app.use(express.json());
@@ -48,8 +88,8 @@ app.post('/api/admin/login', (req, res) => {
   res.json({ token: ADMIN_TOKEN });
 });
 
-app.get('/api/sarees', (req, res) => {
-  let list = readSarees();
+app.get('/api/sarees', wrap(async (req, res) => {
+  let list = await readSarees();
   const { colour, fabric, collection, sort, q } = req.query;
   if (colour) {
     const set = colour.split(',');
@@ -68,12 +108,12 @@ app.get('/api/sarees', (req, res) => {
   };
   list.sort(sorters[sort] || sorters.new);
   res.json(list);
-});
+}));
 
-app.get('/api/sarees/:id', (req, res) => {
-  const saree = readSarees().find((s) => s.id === req.params.id);
+app.get('/api/sarees/:id', wrap(async (req, res) => {
+  const saree = (await readSarees()).find((s) => s.id === req.params.id);
   saree ? res.json(saree) : res.status(404).json({ error: 'Not found' });
-});
+}));
 
 function fieldsFrom(body) {
   return {
@@ -88,45 +128,46 @@ function fieldsFrom(body) {
   };
 }
 
-app.post('/api/sarees', requireAdmin, upload.array('images', 8), (req, res) => {
+app.post('/api/sarees', requireAdmin, upload.array('images', 8), wrap(async (req, res) => {
   const fields = fieldsFrom(req.body);
-  if (!fields.name || !req.files?.length) {
-    removeFiles((req.files || []).map((f) => f.filename));
-    return res.status(400).json({ error: 'Name and at least one image are required' });
-  }
-  const list = readSarees();
-  const saree = {
-    id: crypto.randomBytes(6).toString('hex'),
-    ...fields,
-    images: req.files.map((f) => '/uploads/' + f.filename),
-    createdAt: Date.now(),
-  };
+  if (!fields.name || !req.files?.length) return res.status(400).json({ error: 'Name and at least one image are required' });
+  const images = await saveImages(req.files);
+  const list = await readSarees();
+  const saree = { id: crypto.randomBytes(6).toString('hex'), ...fields, images, createdAt: Date.now() };
   list.push(saree);
-  writeSarees(list);
+  await writeSarees(list);
   res.status(201).json(saree);
-});
+}));
 
-app.put('/api/sarees/:id', requireAdmin, upload.array('images', 8), (req, res) => {
-  const list = readSarees();
+app.put('/api/sarees/:id', requireAdmin, upload.array('images', 8), wrap(async (req, res) => {
+  const list = await readSarees();
   const saree = list.find((s) => s.id === req.params.id);
   if (!saree) return res.status(404).json({ error: 'Not found' });
   Object.assign(saree, fieldsFrom(req.body));
+  let old = [];
   if (req.files?.length) {
-    removeFiles(saree.images);
-    saree.images = req.files.map((f) => '/uploads/' + f.filename);
+    old = saree.images;
+    saree.images = await saveImages(req.files);
   }
-  writeSarees(list);
+  await writeSarees(list);
+  await removeFiles(old);
   res.json(saree);
-});
+}));
 
-app.delete('/api/sarees/:id', requireAdmin, (req, res) => {
-  const list = readSarees();
+app.delete('/api/sarees/:id', requireAdmin, wrap(async (req, res) => {
+  const list = await readSarees();
   const idx = list.findIndex((s) => s.id === req.params.id);
   if (idx === -1) return res.status(404).json({ error: 'Not found' });
-  removeFiles(list[idx].images);
-  list.splice(idx, 1);
-  writeSarees(list);
+  const [removed] = list.splice(idx, 1);
+  await writeSarees(list);
+  await removeFiles(removed.images);
   res.json({ ok: true });
+}));
+
+app.use('/api', (err, req, res, next) => {
+  console.error(err);
+  const tooBig = err.code === 'LIMIT_FILE_SIZE' || err.type === 'entity.too.large';
+  res.status(tooBig ? 413 : 500).json({ error: tooBig ? 'Image too large, please use a smaller photo' : 'Server error: ' + err.message });
 });
 
 if (require.main === module) {
