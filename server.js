@@ -11,13 +11,16 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'mssilks@123';
 const ROOT = __dirname;
 const DATA_FILE = path.join(ROOT, 'data', 'sarees.json');
 const UPLOAD_DIR = path.join(ROOT, 'uploads');
-fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
-fs.mkdirSync(UPLOAD_DIR, { recursive: true });
-if (!fs.existsSync(DATA_FILE)) fs.writeFileSync(DATA_FILE, '[]');
 
 // On Vercel the filesystem is read-only, so data + photos live in Vercel Blob when a token is set.
 // Without a token (plain local run) everything stays in data/ and uploads/.
 const USE_BLOB = !!process.env.BLOB_READ_WRITE_TOKEN;
+if (!USE_BLOB) {
+  fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
+  fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+  if (!fs.existsSync(DATA_FILE)) fs.writeFileSync(DATA_FILE, '[]');
+}
+
 // Each save writes a new versioned file (data/sarees-<time>.json); the newest one wins.
 // Overwriting a single blob gives stale reads from the CDN, unique names never do.
 const BLOB_PREFIX = 'data/sarees-';
