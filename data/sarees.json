@@ -1,0 +1,17 @@
+[
+  {
+    "id": "2c1241cb440a",
+    "name": "kaithari pattu",
+    "price": 100,
+    "mrp": 199,
+    "colour": "Yellow",
+    "fabric": "Cotton",
+    "collection": "MS Crafted",
+    "description": "testing",
+    "sold": true,
+    "images": [
+      "/uploads/1792950029970-ef2ed24a.png"
+    ],
+    "createdAt": 1792950029978
+  }
+]

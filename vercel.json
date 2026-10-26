@@ -1,0 +1,13 @@
+{
+  "framework": null,
+  "buildCommand": "",
+  "outputDirectory": "public",
+  "cleanUrls": true,
+  "functions": {
+    "api/index.js": { "includeFiles": "{data,uploads}/**" }
+  },
+  "rewrites": [
+    { "source": "/uploads/(.*)", "destination": "/api" },
+    { "source": "/api/(.*)", "destination": "/api" }
+  ]
+}

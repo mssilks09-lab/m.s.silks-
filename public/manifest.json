@@ -1,0 +1,12 @@
+{
+  "name": "MS Silks – The Handloom Heritage",
+  "short_name": "MS Silks",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#151d2b",
+  "theme_color": "#151d2b",
+  "icons": [
+    { "src": "/assets/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

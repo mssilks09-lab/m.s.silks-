@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sarees | MS Silks – The Handloom Heritage</title>
+  <link rel="icon" href="/assets/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="/assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#151d2b">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <section class="page-hero">
+    <h1 id="title">Sarees</h1>
+    <div class="ornament"></div>
+    <p id="subtitle">Pure handloom silks, each one a piece of heritage woven by hand.</p>
+    <div class="breadcrumb"><a href="/">Home</a> / <span id="crumb">Sarees</span></div>
+  </section>
+
+  <main class="container shop">
+    <aside class="filters" id="filters">
+      <h3>Filter By</h3>
+      <div class="filter-group">
+        <h4>Colour</h4>
+        <div id="colour-list"></div>
+      </div>
+      <div class="filter-group">
+        <h4>Fabric</h4>
+        <select id="fabric"><option value="">All fabrics</option></select>
+      </div>
+      <div class="filter-group">
+        <h4>Availability</h4>
+        <label class="check"><input type="checkbox" id="in-stock"> In stock only</label>
+      </div>
+      <div class="filter-actions">
+        <button class="btn btn-block" id="apply">Apply Filters</button>
+        <button class="btn btn-outline btn-block" id="clear">Clear All</button>
+      </div>
+    </aside>
+
+    <section>
+      <div class="toolbar">
+        <button class="btn btn-outline filter-open" onclick="document.getElementById('filters').classList.add('open')">Filters</button>
+        <span class="count" id="count"></span>
+        <label>Sort by
+          <select id="sort">
+            <option value="relevance">Relevance</option>
+            <option value="az">Alphabetically, A-Z</option>
+            <option value="za">Alphabetically, Z-A</option>
+            <option value="price-asc">Price, low to high</option>
+            <option value="price-desc">Price, high to low</option>
+            <option value="old">Date, old to new</option>
+            <option value="new">Date, new to old</option>
+          </select>
+        </label>
+      </div>
+      <div class="grid" id="grid"></div>
+      <div class="pagination" id="pagination"></div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="/js/common.js"></script>
+  <script>
+    const PER_PAGE = 12;
+    const params = new URLSearchParams(location.search);
+    const collection = params.get('collection') || '';
+    const q = params.get('q') || '';
+    let all = [], page = 1;
+
+    renderHeader(collection);
+    renderFooter();
+
+    const heading = q ? `Search: “${q}”` : collection || 'Sarees';
+    document.getElementById('title').textContent = heading;
+    document.getElementById('crumb').textContent = heading;
+    document.title = `${heading} | MS Silks – The Handloom Heritage`;
+    if (collection === 'MS Vintage') document.getElementById('subtitle').textContent = 'Rare, pre-loved heirloom silks — each one a single piece with a story.';
+
+    document.getElementById('colour-list').innerHTML = Object.entries(COLOURS)
+      .map(([n, c]) => `<label class="check"><input type="checkbox" value="${esc(n)}"><span class="swatch" style="background:${c}"></span>${esc(n)}</label>`).join('');
+    document.getElementById('fabric').innerHTML += FABRICS.map((f) => `<option>${esc(f)}</option>`).join('');
+
+    async function load() {
+      const qs = new URLSearchParams();
+      const colours = [...document.querySelectorAll('#colour-list input:checked')].map((i) => i.value);
+      if (colours.length) qs.set('colour', colours.join(','));
+      const fabric = document.getElementById('fabric').value;
+      if (fabric) qs.set('fabric', fabric);
+      if (collection) qs.set('collection', collection);
+      if (q) qs.set('q', q);
+      qs.set('sort', document.getElementById('sort').value);
+      all = await fetch('/api/sarees?' + qs).then((r) => r.json());
+      if (document.getElementById('in-stock').checked) all = all.filter((s) => !s.sold);
+      page = 1;
+      render();
+    }
+
+    function card(s) {
+      const [main, alt] = s.images;
+      return `<article class="card ${s.sold ? 'is-sold' : ''}">
+        <a href="${productUrl(s)}" class="card-media">
+          ${s.sold ? '<span class="badge-sold">Sold</span>' : ''}
+          <img class="main" src="${esc(main)}" alt="${esc(s.name)}" loading="lazy">
+          ${alt ? `<img class="alt" src="${esc(alt)}" alt="" loading="lazy">` : ''}
+        </a>
+        <a class="wa-share" target="_blank" rel="noopener" aria-label="Share on WhatsApp"
+           href="https://wa.me/?text=${encodeURIComponent(s.name + ' – ' + location.origin + productUrl(s))}">${ICONS.whatsapp}</a>
+        <a href="${productUrl(s)}" class="card-body">
+          <h3>${esc(s.name)}</h3>
+          <div class="price">${rupee(s.price)}${s.mrp > s.price ? `<s>${rupee(s.mrp)}</s>` : ''}</div>
+        </a>
+      </article>`;
+    }
+
+    function render() {
+      const pages = Math.max(1, Math.ceil(all.length / PER_PAGE));
+      document.getElementById('count').textContent = `${all.length} product${all.length === 1 ? '' : 's'}`;
+      const grid = document.getElementById('grid');
+      grid.innerHTML = all.length
+        ? all.slice((page - 1) * PER_PAGE, page * PER_PAGE).map(card).join('')
+        : `<div class="empty"><h3>No sarees here yet</h3><p>New weaves are on the loom. Add sarees from the <a href="/admin" style="color:var(--gold)">admin panel</a>.</p></div>`;
+      const pg = document.getElementById('pagination');
+      if (pages < 2) { pg.innerHTML = ''; return; }
+      let html = `<button ${page === 1 ? 'disabled' : ''} data-p="${page - 1}">Prev</button>`;
+      for (let i = 1; i <= pages; i++) html += `<button class="${i === page ? 'active' : ''}" data-p="${i}">${i}</button>`;
+      html += `<button ${page === pages ? 'disabled' : ''} data-p="${page + 1}">Next</button>`;
+      pg.innerHTML = html;
+    }
+
+    document.getElementById('pagination').addEventListener('click', (e) => {
+      const p = e.target.dataset.p;
+      if (!p || e.target.disabled) return;
+      page = Number(p);
+      render();
+      window.scrollTo({ top: document.querySelector('.shop').offsetTop - 140, behavior: 'smooth' });
+    });
+    document.getElementById('apply').onclick = () => { document.getElementById('filters').classList.remove('open'); load(); };
+    document.getElementById('clear').onclick = () => {
+      document.querySelectorAll('#filters input').forEach((i) => (i.checked = false));
+      document.getElementById('fabric').value = '';
+      document.getElementById('filters').classList.remove('open');
+      load();
+    };
+    document.getElementById('sort').onchange = load;
+    load();
+  </script>
+</body>
+</html>

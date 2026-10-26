@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin · Upload Sarees | MS Silks</title>
+  <link rel="icon" href="/assets/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="/assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <meta name="theme-color" content="#151d2b">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    body { background: #f3efe6; }
+    .admin-bar { background: var(--navy); color: #fff; }
+    .admin-bar .container { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; gap: 12px; }
+    .admin-bar img { height: 60px; }
+    .admin-bar nav { display: flex; gap: 10px; }
+    .admin-bar .btn { padding: 8px 16px; }
+    .admin-bar .btn-outline { color: #fff; border-color: rgba(255,255,255,.4); }
+    .wrap { display: grid; grid-template-columns: 440px 1fr; gap: 28px; padding: 28px 16px 60px; align-items: start; }
+    .panel { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 24px; }
+    .panel h2 { font-family: var(--serif); font-size: 28px; color: var(--navy); margin-bottom: 4px; }
+    .panel .hint { color: var(--muted); font-size: 13px; margin-bottom: 18px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--navy); margin-bottom: 6px; }
+    .field input, .field select, .field textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 4px; font: inherit; font-size: 14px; background: #fff; }
+    .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--gold-light); border-color: var(--gold); }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .drop { border: 2px dashed var(--gold); border-radius: 8px; padding: 26px 14px; text-align: center; background: #fbf7ee; cursor: pointer; transition: .2s; }
+    .drop.over { background: #f3e6c4; }
+    .drop strong { color: var(--navy); display: block; font-family: var(--serif); font-size: 20px; }
+    .drop span { color: var(--muted); font-size: 13px; }
+    .previews { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+    .previews div { position: relative; aspect-ratio: 3/4; border-radius: 4px; overflow: hidden; background: #eee; }
+    .previews img { width: 100%; height: 100%; object-fit: cover; }
+    .previews div:first-child::after { content: 'Cover'; position: absolute; left: 0; bottom: 0; right: 0; background: rgba(21,29,43,.75); color: var(--gold-light); font-size: 11px; text-align: center; padding: 2px; }
+    .msg { margin-top: 12px; font-size: 14px; min-height: 20px; }
+    .msg.ok { color: #2e7d32; } .msg.err { color: var(--sold); }
+    .list-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; flex-wrap: wrap; }
+    .list-head input { padding: 8px 12px; border: 1px solid var(--line); border-radius: 4px; font: inherit; }
+    .items { display: grid; gap: 10px; }
+    .item { display: grid; grid-template-columns: 64px 1fr auto; gap: 14px; align-items: center; padding: 10px; border: 1px solid var(--line); border-radius: 6px; }
+    .item img { width: 64px; height: 84px; object-fit: cover; border-radius: 4px; }
+    .item h4 { font-family: var(--serif); font-size: 18px; color: var(--navy); line-height: 1.2; }
+    .item small { color: var(--muted); }
+    .tag { display: inline-block; font-size: 11px; padding: 1px 8px; border-radius: 99px; background: #eef3ee; color: #2e7d32; margin-left: 6px; }
+    .tag.sold { background: #f7e9e9; color: var(--sold); }
+    .item-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .item-actions button { border: 1px solid var(--line); background: #fff; padding: 6px 10px; border-radius: 4px; font-size: 13px; }
+    .item-actions button:hover { border-color: var(--navy); }
+    .item-actions .del:hover { border-color: var(--sold); color: var(--sold); }
+    .login { max-width: 380px; margin: 70px auto; text-align: center; }
+    .login img { width: 200px; margin: 0 auto 16px; border-radius: 8px; }
+    .stats { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+    .stats div { flex: 1; min-width: 100px; background: var(--ivory); border: 1px solid var(--line); border-radius: 6px; padding: 10px 14px; }
+    .stats b { display: block; font-size: 24px; font-weight: 500; color: var(--navy); }
+    .stats span { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+    @media (max-width: 960px) { .wrap { grid-template-columns: 1fr; } }
+    @media (max-width: 520px) { .item { grid-template-columns: 56px 1fr; } .item-actions { grid-column: 1 / -1; justify-content: flex-start; } }
+  </style>
+</head>
+<body>
+  <div class="admin-bar">
+    <div class="container">
+      <a href="/"><img src="/assets/logo.jpg" alt="MS Silks"></a>
+      <nav>
+        <a class="btn btn-gold" href="/" target="_blank">View Store</a>
+        <button class="btn btn-outline" id="logout" hidden>Logout</button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Login -->
+  <section class="panel login" id="login-view">
+    <img src="/assets/icon-512.png" alt="">
+    <h2>Admin Login</h2>
+    <p class="hint">Sign in to upload and manage sarees.</p>
+    <form id="login-form">
+      <div class="field"><input type="password" id="password" placeholder="Admin password" required autofocus></div>
+      <button class="btn btn-block">Sign In</button>
+      <div class="msg err" id="login-msg"></div>
+    </form>
+  </section>
+
+  <!-- Dashboard -->
+  <main class="container wrap" id="admin-view" hidden>
+    <section class="panel">
+      <h2 id="form-title">Upload a Saree</h2>
+      <p class="hint">Upload photos and details — it appears on the store immediately.</p>
+      <form id="saree-form">
+        <div class="field">
+          <label>Saree Images (up to 8 · first = cover)</label>
+          <div class="drop" id="drop">
+            <strong>Drop images here</strong>
+            <span>or click to choose · JPG, PNG, WEBP · max 10MB each</span>
+            <input type="file" id="images" name="images" accept="image/*" multiple hidden>
+          </div>
+          <div class="previews" id="previews"></div>
+        </div>
+        <div class="field"><label>Saree Name *</label><input name="name" required placeholder="Vintage 01 – Red Kanjeevaram Silk Saree With Gold Zari Border"></div>
+        <div class="row2">
+          <div class="field"><label>Price (₹) *</label><input name="price" type="number" min="0" step="1" required placeholder="45000"></div>
+          <div class="field"><label>MRP (₹, optional)</label><input name="mrp" type="number" min="0" step="1" placeholder="52000"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Collection</label><select name="collection" id="f-collection"></select></div>
+          <div class="field"><label>Fabric</label><select name="fabric" id="f-fabric"></select></div>
+        </div>
+        <div class="field"><label>Colour</label><select name="colour" id="f-colour"></select></div>
+        <div class="field"><label>Description</label><textarea name="description" rows="4" placeholder="Weave details, zari, blouse piece, care instructions…"></textarea></div>
+        <label class="check" style="margin-bottom:16px"><input type="checkbox" name="sold"> Mark as Sold</label>
+        <div style="display:flex;gap:10px">
+          <button class="btn btn-gold" style="flex:1" id="submit-btn">Upload Saree</button>
+          <button type="button" class="btn btn-outline" id="cancel-edit" hidden>Cancel</button>
+        </div>
+        <div class="msg" id="form-msg"></div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="stats">
+        <div><b id="st-total">0</b><span>Total sarees</span></div>
+        <div><b id="st-live">0</b><span>Available</span></div>
+        <div><b id="st-sold">0</b><span>Sold</span></div>
+      </div>
+      <div class="list-head">
+        <h2>Uploaded Sarees</h2>
+        <input id="filter" placeholder="Search…">
+      </div>
+      <div class="items" id="items"></div>
+    </section>
+  </main>
+
+  <script src="/js/common.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let token = sessionStorage.getItem('ms_admin') || '';
+    let sarees = [], editingId = null, files = [];
+
+    const opts = (list, blank) => (blank ? `<option value="">${blank}</option>` : '') + list.map((v) => `<option>${esc(v)}</option>`).join('');
+    $('f-collection').innerHTML = opts(COLLECTIONS, '— None —');
+    $('f-fabric').innerHTML = opts(FABRICS, '— Select —');
+    $('f-colour').innerHTML = opts(Object.keys(COLOURS), '— Select —');
+
+    function show(loggedIn) {
+      $('login-view').hidden = loggedIn;
+      $('admin-view').hidden = !loggedIn;
+      $('logout').hidden = !loggedIn;
+      if (loggedIn) loadList();
+    }
+
+    $('login-form').onsubmit = async (e) => {
+      e.preventDefault();
+      const r = await fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('password').value }) });
+      if (!r.ok) return ($('login-msg').textContent = 'Incorrect password');
+      token = (await r.json()).token;
+      sessionStorage.setItem('ms_admin', token);
+      show(true);
+    };
+    $('logout').onclick = () => { sessionStorage.removeItem('ms_admin'); token = ''; show(false); };
+
+    async function api(url, opts = {}) {
+      const r = await fetch(url, { ...opts, headers: { Authorization: 'Bearer ' + token, ...(opts.headers || {}) } });
+      if (r.status === 401) { sessionStorage.removeItem('ms_admin'); show(false); throw new Error('Session expired, please log in again'); }
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.error || 'Request failed');
+      return data;
+    }
+
+    // Image picking + previews
+    const drop = $('drop'), input = $('images');
+    drop.onclick = () => input.click();
+    input.onchange = () => setFiles([...input.files]);
+    ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+    ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+    drop.addEventListener('drop', (e) => setFiles([...e.dataTransfer.files].filter((f) => f.type.startsWith('image/'))));
+    function setFiles(list) {
+      files = list.slice(0, 8);
+      $('previews').innerHTML = files.map((f) => `<div><img src="${URL.createObjectURL(f)}" alt=""></div>`).join('');
+    }
+
+    function resetForm() {
+      editingId = null;
+      $('saree-form').reset();
+      setFiles([]);
+      $('form-title').textContent = 'Upload a Saree';
+      $('submit-btn').textContent = 'Upload Saree';
+      $('cancel-edit').hidden = true;
+    }
+    $('cancel-edit').onclick = resetForm;
+
+    $('saree-form').onsubmit = async (e) => {
+      e.preventDefault();
+      const msg = $('form-msg');
+      if (!editingId && !files.length) { msg.className = 'msg err'; msg.textContent = 'Please add at least one image.'; return; }
+      const fd = new FormData(e.target);
+      fd.delete('images');
+      fd.set('sold', e.target.sold.checked ? 'true' : 'false');
+      files.forEach((f) => fd.append('images', f));
+      $('submit-btn').disabled = true;
+      msg.className = 'msg'; msg.textContent = 'Uploading…';
+      try {
+        await api(editingId ? '/api/sarees/' + editingId : '/api/sarees', { method: editingId ? 'PUT' : 'POST', body: fd });
+        msg.className = 'msg ok'; msg.textContent = editingId ? 'Saree updated ✓' : 'Saree uploaded — now live on the store ✓';
+        resetForm();
+        loadList();
+      } catch (err) { msg.className = 'msg err'; msg.textContent = err.message; }
+      $('submit-btn').disabled = false;
+    };
+
+    async function loadList() {
+      sarees = await fetch('/api/sarees?sort=new').then((r) => r.json());
+      $('st-total').textContent = sarees.length;
+      $('st-sold').textContent = sarees.filter((s) => s.sold).length;
+      $('st-live').textContent = sarees.filter((s) => !s.sold).length;
+      renderList();
+    }
+    function renderList() {
+      const f = $('filter').value.toLowerCase();
+      const list = sarees.filter((s) => s.name.toLowerCase().includes(f));
+      $('items').innerHTML = list.length ? list.map((s) => `
+        <div class="item">
+          <img src="${esc(s.images[0])}" alt="">
+          <div>
+            <h4>${esc(s.name)}</h4>
+            <small>${rupee(s.price)} · ${esc([s.collection, s.fabric, s.colour].filter(Boolean).join(' · '))}</small>
+            <span class="tag ${s.sold ? 'sold' : ''}">${s.sold ? 'Sold' : 'Available'}</span>
+          </div>
+          <div class="item-actions">
+            <button data-act="view" data-id="${s.id}">View</button>
+            <button data-act="sold" data-id="${s.id}">${s.sold ? 'Mark Available' : 'Mark Sold'}</button>
+            <button data-act="edit" data-id="${s.id}">Edit</button>
+            <button data-act="del" data-id="${s.id}" class="del">Delete</button>
+          </div>
+        </div>`).join('') : '<div class="empty"><h3>No sarees yet</h3><p>Upload your first saree using the form.</p></div>';
+    }
+    $('filter').oninput = renderList;
+
+    $('items').addEventListener('click', async (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      const s = sarees.find((x) => x.id === b.dataset.id);
+      const act = b.dataset.act;
+      if (act === 'view') return window.open(productUrl(s), '_blank');
+      if (act === 'edit') {
+        editingId = s.id;
+        const form = $('saree-form');
+        ['name', 'price', 'mrp', 'collection', 'fabric', 'colour', 'description'].forEach((k) => (form[k].value = s[k] || ''));
+        form.sold.checked = s.sold;
+        files = [];
+        $('previews').innerHTML = s.images.map((src) => `<div><img src="${esc(src)}" alt=""></div>`).join('');
+        $('form-title').textContent = 'Edit Saree';
+        $('submit-btn').textContent = 'Save Changes';
+        $('cancel-edit').hidden = false;
+        $('form-msg').textContent = 'Choose new images only if you want to replace the current ones.';
+        $('form-msg').className = 'msg';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      if (act === 'del') {
+        if (b.dataset.confirm !== '1') { b.dataset.confirm = '1'; b.textContent = 'Confirm?'; setTimeout(() => { b.dataset.confirm = ''; b.textContent = 'Delete'; }, 3000); return; }
+        await api('/api/sarees/' + s.id, { method: 'DELETE' });
+        return loadList();
+      }
+      if (act === 'sold') {
+        const fd = new FormData();
+        Object.entries({ ...s, sold: !s.sold }).forEach(([k, v]) => k !== 'images' && fd.append(k, v));
+        await api('/api/sarees/' + s.id, { method: 'PUT', body: fd });
+        loadList();
+      }
+    });
+
+    show(!!token);
+  </script>
+</body>
+</html>
