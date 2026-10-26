@@ -24,8 +24,9 @@
   </section>
 
   <main class="container shop">
+    <div class="filters-backdrop" onclick="document.getElementById('filters').classList.remove('open')"></div>
     <aside class="filters" id="filters">
-      <h3>Filter By</h3>
+      <div class="filters-head"><h3>Filter By</h3><button class="filters-close" aria-label="Close filters" onclick="document.getElementById('filters').classList.remove('open')">&times;</button></div>
       <div class="filter-group">
         <h4>Colour</h4>
         <div id="colour-list"></div>
@@ -48,8 +49,8 @@
       <div class="toolbar">
         <button class="btn btn-outline filter-open" onclick="document.getElementById('filters').classList.add('open')">Filters</button>
         <span class="count" id="count"></span>
-        <label>Sort by
-          <select id="sort">
+        <label class="sort-label"><span>Sort by</span>
+          <select id="sort" aria-label="Sort by">
             <option value="relevance">Relevance</option>
             <option value="az">Alphabetically, A-Z</option>
             <option value="za">Alphabetically, Z-A</option>
@@ -111,8 +112,8 @@
           <img class="main" src="${esc(main)}" alt="${esc(s.name)}" loading="lazy">
           ${alt ? `<img class="alt" src="${esc(alt)}" alt="" loading="lazy">` : ''}
         </a>
-        <a class="wa-share" target="_blank" rel="noopener" aria-label="Share on WhatsApp"
-           href="https://wa.me/?text=${encodeURIComponent(s.name + ' – ' + location.origin + productUrl(s))}">${ICONS.whatsapp}</a>
+        <a class="wa-share" target="_blank" rel="noopener" aria-label="Enquire on WhatsApp"
+           href="${waLink(`Hi MS Silks, I'm interested in "${s.name}" (${rupee(s.price)}).\n${location.origin + productUrl(s)}`)}">${ICONS.whatsapp}</a>
         <a href="${productUrl(s)}" class="card-body">
           <h3>${esc(s.name)}</h3>
           <div class="price">${rupee(s.price)}${s.mrp > s.price ? `<s>${rupee(s.mrp)}</s>` : ''}</div>

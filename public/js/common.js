@@ -1,8 +1,8 @@
 // Shop-wide settings — change the WhatsApp number to your business number (country code, no +)
 const SHOP = {
   name: 'MS Silks',
-  whatsapp: '919999999999',
-  phone: '+91 99999 99999',
+  whatsapp: '918610702885',
+  phone: '+91 86107 02885',
   email: 'hello@mssilks.com',
   address: 'Chennai, Tamil Nadu, India',
 };
@@ -40,10 +40,10 @@ function renderHeader(activeCollection = '') {
     })
     .join('');
   document.getElementById('site-header').outerHTML = `
-  <div class="announce">Free shipping across India · Pure handloom silks woven by master artisans</div>
+  <div class="announce">Free shipping across India<span class="announce-more"> · Pure handloom silks woven by master artisans</span></div>
   <header class="site-header">
     <div class="container header-row">
-      <button class="icon-btn menu-toggle" aria-label="Menu" onclick="document.querySelector('.main-nav').classList.toggle('open')">${ICONS.menu}</button>
+      <button class="icon-btn menu-toggle" aria-label="Menu" aria-expanded="false" onclick="this.setAttribute('aria-expanded', document.querySelector('.main-nav').classList.toggle('open'))">${ICONS.menu}</button>
       <a class="brand" href="/" aria-label="MS Silks home"><img src="/assets/logo.jpg" alt="MS Silks — The Handloom Heritage"></a>
       <form class="search-wrap" action="/" method="get">${ICONS.search}<input name="q" placeholder="Search sarees…" aria-label="Search sarees"></form>
       <div class="header-icons">
@@ -51,6 +51,7 @@ function renderHeader(activeCollection = '') {
         <a class="icon-btn" href="/admin" aria-label="Admin">${ICONS.user}</a>
       </div>
     </div>
+    <form class="search-mobile container" action="/" method="get">${ICONS.search}<input name="q" placeholder="Search sarees…" aria-label="Search sarees"></form>
     <nav class="main-nav"><ul class="container">${nav}</ul></nav>
   </header>`;
 }
@@ -65,7 +66,7 @@ function renderFooter() {
         <div class="socials">
           <a href="#" aria-label="Facebook">${ICONS.facebook}</a>
           <a href="#" aria-label="Instagram">${ICONS.instagram}</a>
-          <a href="${waLink('Hi MS Silks!')}" aria-label="WhatsApp">${ICONS.whatsapp}</a>
+          <a href="${waLink('Hi MS Silks!')}" target="_blank" rel="noopener" aria-label="WhatsApp">${ICONS.whatsapp}</a>
           <a href="#" aria-label="Pinterest">${ICONS.pinterest}</a>
           <a href="#" aria-label="YouTube">${ICONS.youtube}</a>
         </div>

@@ -159,3 +159,80 @@ button { font-family: inherit; cursor: pointer; }
   .footer-grid { grid-template-columns: 1fr; }
   .wa-share { opacity: 1; transform: none; }
 }
+
+/* ---------- Mobile polish ---------- */
+html, body { overflow-x: hidden; }
+body { -webkit-tap-highlight-color: transparent; }
+.search-mobile, .filters-backdrop, .filters-close { display: none; }
+.filters-head { display: flex; align-items: center; justify-content: space-between; }
+.sort-label { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; }
+
+@media (max-width: 900px) {
+  .announce { font-size: 12px; letter-spacing: .06em; padding: 6px 12px; }
+  .announce-more { display: none; }
+  .header-row { padding: 8px 16px; display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; }
+  .header-row .brand { justify-self: center; }
+  .header-icons { justify-self: end; gap: 4px; }
+  .menu-toggle { justify-self: start; }
+  .icon-btn { width: 42px; height: 42px; justify-content: center; border-radius: 50%; }
+  .icon-btn:active { background: rgba(255,255,255,.08); }
+  .brand img { height: 52px; }
+  .search-mobile { display: block; position: relative; padding-bottom: 10px; }
+  .search-mobile input { width: 100%; padding: 10px 14px 10px 40px; border-radius: 999px; border: 1px solid rgba(201,162,74,.45); background: var(--navy-2); color: #fff; font: inherit; font-size: 16px; }
+  .search-mobile input::placeholder { color: #9aa1b0; }
+  .search-mobile svg { position: absolute; left: 30px; top: calc(50% - 5px); transform: translateY(-50%); width: 17px; height: 17px; stroke: var(--gold); fill: none; stroke-width: 2; }
+  .main-nav.open { max-height: 70vh; overflow-y: auto; background: var(--navy-2); }
+  .main-nav ul { padding: 4px 0 10px; }
+  .main-nav a { padding: 14px 20px; border-bottom: 1px solid rgba(255,255,255,.06); font-size: 13px; }
+  .main-nav a::after { display: none; }
+  .main-nav a.active { color: var(--gold); background: rgba(201,162,74,.08); }
+
+  .page-hero { padding: 24px 16px 18px; }
+  .page-hero p { font-size: 14px; }
+  .ornament { margin: 6px auto; }
+  .shop { padding: 18px 16px 48px; gap: 0; }
+
+  .toolbar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .toolbar .count { grid-column: 1 / -1; grid-row: 2; font-size: 13px; }
+  .filter-open { width: 100%; padding: 10px 12px; }
+  .sort-label span { display: none; }
+  .sort-label { width: 100%; }
+  .toolbar select { width: 100%; height: 42px; font-size: 14px; }
+
+  .filters { padding: 18px 18px 24px; height: 100%; max-height: none; }
+  #colour-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; }
+  .check { padding: 6px 0; }
+  .filters-close { display: grid; place-items: center; width: 38px; height: 38px; border: 0; background: none; font-size: 30px; line-height: 1; color: var(--navy); }
+  .filters-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 79; }
+  .filters.open { box-shadow: 0 0 30px rgba(0,0,0,.3); }
+  .filters-backdrop:has(+ .filters.open) { display: block; }
+  .filter-actions { position: sticky; bottom: -24px; background: var(--paper); padding: 12px 0 0; }
+
+  .product { padding: 20px 16px 48px; gap: 20px; }
+  .thumbs button { width: 64px; }
+  .product-actions { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: var(--paper); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 16px rgba(21,29,43,.08); flex-wrap: nowrap; gap: 10px; }
+  .product-actions .btn { min-width: 0; flex: 1; padding: 13px 10px; letter-spacing: .08em; }
+  .product-actions .wa-btn { flex: 1.6; }
+  body:has(.product-actions) .wa-float { display: none; }
+  body:has(.product-actions) .footer-bottom { padding-bottom: 90px; }
+  .meta div { gap: 16px; }
+  .meta span:last-child { text-align: right; }
+}
+
+@media (max-width: 560px) {
+  .card-body { padding: 10px 8px 14px; }
+  .card-body h3 { font-size: 15px; min-height: 2.6em; }
+  .price { font-size: 14px; margin-top: 4px; }
+  .price s { font-size: 12px; margin-left: 4px; }
+  .badge-sold { top: 8px; font-size: 10px; padding: 3px 8px; }
+  .wa-share { width: 32px; height: 32px; top: 8px; right: 8px; }
+  .wa-share svg { width: 17px; height: 17px; }
+
+  .site-footer { padding-top: 36px; }
+  .footer-grid { grid-template-columns: 1fr 1fr; gap: 28px 20px; }
+  .footer-grid > div:first-child, .footer-grid > div:last-child { grid-column: 1 / -1; }
+  .footer-logo { height: 80px; }
+  .site-footer h4 { font-size: 18px; margin-bottom: 10px; }
+  .footer-bottom { margin-top: 28px; padding: 14px 16px 84px; }
+  .wa-float { right: 16px; bottom: 16px; width: 52px; height: 52px; }
+}
