@@ -5,9 +5,11 @@ const SHOP = {
   phone: '+91 86107 02885',
   email: 'mssilks09@gmail.com',
   address: 'Chennai, Tamil Nadu, India',
+  instagram: 'https://www.instagram.com/m.s_silks/',
+  instagramHandle: '@m.s_silks',
 };
 
-const COLLECTIONS = ['MS Crafted', 'MS Vintage', 'MS Curated', 'Pavadai', 'Dhoti', 'Dupatta', 'Salwar Material', 'Blouse Material'];
+const COLLECTIONS = ['MS Vintage', 'MS Curated', 'Dhoti', 'Pavadai Sattai'];
 const FABRICS = ['Kanjeevaram Silk', 'Banarasi Silk', 'Tussar Silk', 'Soft Silk', 'Mysore Silk', 'Organza', 'Linen', 'Cotton', 'Georgette', 'Crepe'];
 const COLOURS = {
   Green: '#2e7d32', Black: '#111', 'Dark Blue': '#1a237e', Orange: '#ef6c00', Red: '#b71c1c', Maroon: '#6d1a1a',
@@ -32,19 +34,15 @@ const waLink = (text) => `https://wa.me/${SHOP.whatsapp}?text=${encodeURICompone
 const productUrl = (s) => `/product?id=${encodeURIComponent(s.id)}`;
 
 function renderHeader(activeCollection = '') {
-  const nav = ['Sarees', ...COLLECTIONS]
-    .map((c) => {
-      const href = c === 'Sarees' ? '/' : `/?collection=${encodeURIComponent(c)}`;
-      const active = (c === 'Sarees' && !activeCollection) || c === activeCollection ? 'active' : '';
-      return `<li><a class="${active}" href="${href}">${esc(c)}</a></li>`;
-    })
+  const nav = COLLECTIONS
+    .map((c) => `<li><a class="${c === activeCollection ? 'active' : ''}" href="/?collection=${encodeURIComponent(c)}">${esc(c)}</a></li>`)
     .join('');
   document.getElementById('site-header').outerHTML = `
   <div class="announce">Free shipping across India<span class="announce-more"> · Pure handloom silks woven by master artisans</span></div>
   <header class="site-header">
     <div class="container header-row">
       <button class="icon-btn menu-toggle" aria-label="Menu" aria-expanded="false" onclick="this.setAttribute('aria-expanded', document.querySelector('.main-nav').classList.toggle('open'))">${ICONS.menu}</button>
-      <a class="brand" href="/" aria-label="MS Silks home"><img src="/assets/logo.jpg" alt="MS Silks, The Handloom Heritage"></a>
+      <a class="brand" href="/" aria-label="MS Silks home"><img src="/assets/logo.png" alt="MS Silks, The Handloom Heritage"></a>
       <form class="search-wrap" action="/" method="get">${ICONS.search}<input name="q" placeholder="Search sarees…" aria-label="Search sarees"></form>
       <div class="header-icons">
         <a class="icon-btn" href="${waLink('Hi MS Silks, I would like to know more about your sarees.')}" target="_blank" rel="noopener" aria-label="WhatsApp">${ICONS.whatsapp}</a>
@@ -61,17 +59,18 @@ function renderFooter() {
   <footer class="site-footer">
     <div class="container footer-grid">
       <div>
-        <img class="footer-logo" src="/assets/logo.jpg" alt="MS Silks">
-        <p>Handwoven silks from the looms of Kanchipuram, Banaras and beyond, curated for every celebration.</p>
+        <img class="footer-logo" src="/assets/logo.png" alt="MS Silks">
+        <p>Handwoven silks from the looms of Thirubuvanam and beyond — curated for every celebration.</p>
         <div class="socials">
           <a href="#" aria-label="Facebook">${ICONS.facebook}</a>
-          <a href="#" aria-label="Instagram">${ICONS.instagram}</a>
+          <a href="${SHOP.instagram}" target="_blank" rel="noopener" aria-label="Instagram ${SHOP.instagramHandle}">${ICONS.instagram}</a>
           <a href="${waLink('Hi MS Silks!')}" target="_blank" rel="noopener" aria-label="WhatsApp">${ICONS.whatsapp}</a>
           <a href="#" aria-label="Pinterest">${ICONS.pinterest}</a>
           <a href="#" aria-label="YouTube">${ICONS.youtube}</a>
         </div>
+        <a class="insta-handle" href="${SHOP.instagram}" target="_blank" rel="noopener">Follow us on Instagram ${esc(SHOP.instagramHandle)}</a>
       </div>
-      <div><h4>Collections</h4><ul>${COLLECTIONS.slice(0, 5).map((c) => `<li><a href="/?collection=${encodeURIComponent(c)}">${esc(c)}</a></li>`).join('')}</ul></div>
+      <div><h4>Collections</h4><ul>${COLLECTIONS.map((c) => `<li><a href="/?collection=${encodeURIComponent(c)}">${esc(c)}</a></li>`).join('')}</ul></div>
       <div><h4>Information</h4><ul>
         <li><a href="#">About Us</a></li><li><a href="#">Terms &amp; Conditions</a></li><li><a href="#">Privacy Policy</a></li>
         <li><a href="#">Delivery Information</a></li><li><a href="#">Return Policy</a></li></ul></div>
