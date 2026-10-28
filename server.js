@@ -131,10 +131,26 @@ function fieldsFrom(body) {
   };
 }
 
+// Photos already uploaded one by one via /api/images; only accept our own storage URLs
+function uploadedUrls(body) {
+  const ours = USE_BLOB ? /^https:\/\/[\w.-]+\.blob\.vercel-storage\.com\/sarees\/[\w.-]+$/ : /^\/uploads\/[\w.-]+$/;
+  return [].concat(body.imageUrls || []).filter((u) => ours.test(u)).slice(0, 8);
+}
+async function imagesFrom(req) {
+  return [...uploadedUrls(req.body), ...(await saveImages(req.files))].slice(0, 8);
+}
+
+// One photo per request keeps every request under Vercel's 4.5MB body limit
+app.post('/api/images', requireAdmin, upload.single('image'), wrap(async (req, res) => {
+  if (!req.file) return res.status(400).json({ error: 'Please choose a JPG, PNG or WEBP image' });
+  const [url] = await saveImages([req.file]);
+  res.status(201).json({ url });
+}));
+
 app.post('/api/sarees', requireAdmin, upload.array('images', 8), wrap(async (req, res) => {
   const fields = fieldsFrom(req.body);
-  if (!fields.name || !req.files?.length) return res.status(400).json({ error: 'Name and at least one image are required' });
-  const images = await saveImages(req.files);
+  const images = await imagesFrom(req);
+  if (!fields.name || !images.length) return res.status(400).json({ error: 'Name and at least one image are required' });
   const list = await readSarees();
   const saree = { id: crypto.randomBytes(6).toString('hex'), ...fields, images, createdAt: Date.now() };
   list.push(saree);
@@ -148,9 +164,10 @@ app.put('/api/sarees/:id', requireAdmin, upload.array('images', 8), wrap(async (
   if (!saree) return res.status(404).json({ error: 'Not found' });
   Object.assign(saree, fieldsFrom(req.body));
   let old = [];
-  if (req.files?.length) {
-    old = saree.images;
-    saree.images = await saveImages(req.files);
+  const images = await imagesFrom(req);
+  if (images.length) {
+    old = saree.images.filter((img) => !images.includes(img));
+    saree.images = images;
   }
   await writeSarees(list);
   await removeFiles(old);

@@ -230,7 +230,6 @@ body { -webkit-tap-highlight-color: transparent; }
   .toolbar select { width: 100%; height: 42px; font-size: 14px; }
 
   .filters { padding: 18px 18px 24px; height: 100%; max-height: none; }
-  #colour-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; }
   .check { padding: 6px 0; }
   .filters-close { display: grid; place-items: center; width: 38px; height: 38px; border: 0; background: none; font-size: 30px; line-height: 1; color: var(--navy); }
   .filters-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 79; }

@@ -28,10 +28,6 @@
     <aside class="filters" id="filters">
       <div class="filters-head"><h3>Filter By</h3><button class="filters-close" aria-label="Close filters" onclick="document.getElementById('filters').classList.remove('open')">&times;</button></div>
       <div class="filter-group">
-        <h4>Colour</h4>
-        <div id="colour-list"></div>
-      </div>
-      <div class="filter-group">
         <h4>Fabric</h4>
         <select id="fabric"><option value="">All fabrics</option></select>
       </div>
@@ -85,14 +81,10 @@
     document.title = `${heading} | MS Silks · The Handloom Heritage`;
     if (collection === 'MS Vintage') document.getElementById('subtitle').textContent = 'Rare, pre-loved heirloom silks, each one a single piece with a story.';
 
-    document.getElementById('colour-list').innerHTML = Object.entries(COLOURS)
-      .map(([n, c]) => `<label class="check"><input type="checkbox" value="${esc(n)}"><span class="swatch" style="background:${c}"></span>${esc(n)}</label>`).join('');
     document.getElementById('fabric').innerHTML += FABRICS.map((f) => `<option>${esc(f)}</option>`).join('');
 
     async function load() {
       const qs = new URLSearchParams();
-      const colours = [...document.querySelectorAll('#colour-list input:checked')].map((i) => i.value);
-      if (colours.length) qs.set('colour', colours.join(','));
       const fabric = document.getElementById('fabric').value;
       if (fabric) qs.set('fabric', fabric);
       if (collection) qs.set('collection', collection);

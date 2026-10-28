@@ -10,7 +10,7 @@ const SHOP = {
 };
 
 const COLLECTIONS = ['MS Vintage', 'MS Curated', 'Dhoti', 'Pavadai Sattai'];
-const FABRICS = ['Kanjeevaram Silk', 'Banarasi Silk', 'Tussar Silk', 'Soft Silk', 'Mysore Silk', 'Organza', 'Linen', 'Cotton', 'Georgette', 'Crepe'];
+const FABRICS = ['Kanjeevaram Silk', 'Banarasi Silk', 'Tussar Silk', 'Soft Silk', 'Mysore Silk', 'Thirubuvanam Pattu', 'Organza', 'Linen', 'Cotton', 'Georgette', 'Crepe'];
 const COLOURS = {
   Green: '#2e7d32', Black: '#111', 'Dark Blue': '#1a237e', Orange: '#ef6c00', Red: '#b71c1c', Maroon: '#6d1a1a',
   Brown: '#6d4c41', 'Light Pink': '#f8bbd0', Purple: '#6a1b9a', Pink: '#d81b60', Grey: '#9e9e9e', Lavender: '#b39ddb',

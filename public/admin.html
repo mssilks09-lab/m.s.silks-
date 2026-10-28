@@ -225,7 +225,14 @@
       $('submit-btn').disabled = true;
       msg.className = 'msg'; msg.textContent = 'Uploading…';
       try {
-        (await Promise.all(files.map((f) => compress(f)))).forEach((f) => fd.append('images', f));
+        // Send photos one at a time so 5–8 photos never hit the request size limit
+        for (const [i, f] of files.entries()) {
+          msg.textContent = `Uploading photo ${i + 1} of ${files.length}…`;
+          const one = new FormData();
+          one.append('image', await compress(f));
+          fd.append('imageUrls', (await api('/api/images', { method: 'POST', body: one })).url);
+        }
+        msg.textContent = 'Saving…';
         await api(editingId ? '/api/sarees/' + editingId : '/api/sarees', { method: editingId ? 'PUT' : 'POST', body: fd });
         msg.className = 'msg ok'; msg.textContent = editingId ? 'Saree updated ✓' : 'Saree uploaded, now live on the store ✓';
         resetForm();
