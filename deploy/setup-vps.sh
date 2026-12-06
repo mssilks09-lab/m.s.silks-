@@ -40,6 +40,7 @@ chmod 600 .env
 npm ci --omit=dev
 pm2 start ecosystem.config.js
 pm2 save
+echo '0 3 * * * root bash /var/www/ms-silks/deploy/backup.sh >> /var/log/ms-silks-backup.log 2>&1' > /etc/cron.d/ms-silks-backup
 pm2 startup systemd -u root --hp /root >/dev/null
 
 bash "$APP/deploy/apply-nginx.sh" "$DOMAIN"

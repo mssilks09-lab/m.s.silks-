@@ -45,10 +45,22 @@ function requireAdmin(req, res, next) {
   next();
 }
 
-// Best effort: a missing photo must never block a delete/update
+// Photos are never erased straight away: they move to <DATA_DIR>/trash (cleared after 30 days)
+const TRASH_DIR = path.join(DATA_DIR, 'trash');
+fs.mkdirSync(TRASH_DIR, { recursive: true });
 function removeFiles(images = []) {
-  images.forEach((img) => fs.rm(path.join(UPLOAD_DIR, path.basename(img)), { force: true }, () => {}));
+  images.forEach((img) => {
+    const name = path.basename(img);
+    fs.rename(path.join(UPLOAD_DIR, name), path.join(TRASH_DIR, name), () => {});
+  });
 }
+setInterval(() => {
+  const cutoff = Date.now() - 30 * 24 * 3600 * 1000;
+  fs.readdir(TRASH_DIR, (e, names) => (names || []).forEach((n) => {
+    const f = path.join(TRASH_DIR, n);
+    fs.stat(f, (err, st) => { if (!err && st.mtimeMs < cutoff) fs.rm(f, { force: true }, () => {}); });
+  }));
+}, 24 * 3600 * 1000).unref();
 
 // Wrap async handlers so failures come back as JSON instead of an HTML error page
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);

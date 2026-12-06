@@ -12,6 +12,8 @@ else
   pm2 start ecosystem.config.js
 fi
 pm2 save >/dev/null
+# daily backup at 3am (database + photos), keeps 14 days
+echo '0 3 * * * root bash /var/www/ms-silks/deploy/backup.sh >> /var/log/ms-silks-backup.log 2>&1' > /etc/cron.d/ms-silks-backup
 sleep 3
 curl -fsS http://127.0.0.1:3000/health && echo " <- site is up"
 pm2 status
