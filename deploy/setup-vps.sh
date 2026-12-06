@@ -42,17 +42,15 @@ pm2 start ecosystem.config.js
 pm2 save
 pm2 startup systemd -u root --hp /root >/dev/null
 
-sed "s/DOMAIN/${DOMAIN}/g" deploy/nginx.conf > /etc/nginx/sites-available/ms-silks
-[ "$DOMAIN" = "_" ] && sed -i 's/server_name _ www._;/server_name _;/; s/listen 80;/listen 80 default_server;/' /etc/nginx/sites-available/ms-silks
-ln -sf /etc/nginx/sites-available/ms-silks /etc/nginx/sites-enabled/ms-silks
-rm -f /etc/nginx/sites-enabled/default
-nginx -t && systemctl reload nginx
+bash "$APP/deploy/apply-nginx.sh" "$DOMAIN"
 
 ufw allow OpenSSH; ufw allow 'Nginx Full'; ufw --force enable
 
 if [ "$DOMAIN" != "_" ]; then
-  apt-get install -y certbot python3-certbot-nginx
-  certbot --nginx -d "$DOMAIN" -d "www.$DOMAIN" --non-interactive --agree-tos --register-unsafely-without-email --redirect \
-    || echo "HTTPS failed: check the domain's A record points to this server, then run: certbot --nginx -d $DOMAIN -d www.$DOMAIN"
+  apt-get install -y certbot
+  certbot certonly --webroot -w /var/www/html -d "$DOMAIN" -d "www.$DOMAIN" --non-interactive --agree-tos --register-unsafely-without-email \
+    --deploy-hook "systemctl reload nginx" \
+    && bash "$APP/deploy/apply-nginx.sh" "$DOMAIN" \
+    || echo "HTTPS failed: check the domain's A records point to this server, then re-run this script"
 fi
 echo "DONE. Check: curl http://127.0.0.1:3000/health"

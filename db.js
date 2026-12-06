@@ -36,11 +36,20 @@ function openDb(dir, legacyJson) {
     recentLog: db.prepare('SELECT * FROM stock_log ORDER BY id DESC LIMIT ?'),
   };
   const nextSku = () => 'MSS' + String(((q.maxSku.get().n) || 0) + 1).padStart(4, '0');
-  const tx = (fn) => { db.exec('BEGIN IMMEDIATE'); try { const r = fn(); db.exec('COMMIT'); return r; } catch (e) { db.exec('ROLLBACK'); throw e; } };
+  const tx = (fn) => { db.exec('BEGIN IMMEDIATE'); try { const r = fn(); db.exec('COMMIT'); drop(); return r; } catch (e) { db.exec('ROLLBACK'); throw e; } };
 
+  // Public pages read the product list from memory (max 2s old, cleared on every write here).
+  // Admin screens always pass fresh=true so they never see stale data.
+  let cache = null, cacheAt = 0;
+  const drop = () => { cache = null; };
   const store = {
-    list: () => q.all.all().map(row),
-    get: (id) => row(q.one.get(id)),
+    list(fresh) {
+      if (!fresh && cache && Date.now() - cacheAt < 2000) return cache.slice();
+      const rows = q.all.all().map(row);
+      cache = rows; cacheAt = Date.now();
+      return rows.slice();
+    },
+    get: (id) => row(q.one.get(id)), // always fresh
     create(f, images) {
       return tx(() => {
         const now = Date.now(), id = crypto.randomBytes(6).toString('hex');
@@ -91,7 +100,7 @@ function openDb(dir, legacyJson) {
     },
     log: (n = 100) => q.recentLog.all(n),
     summary() {
-      const all = store.list();
+      const all = store.list(true);
       const live = all.filter((s) => !s.sold);
       return {
         products: all.length,

@@ -163,7 +163,7 @@ app.delete('/api/sarees/:id', requireAdmin, wrap(async (req, res) => {
 }));
 
 // ---- Admin / inventory ----
-app.get('/api/admin/sarees', requireAdmin, (req, res) => res.json(store.list().sort((a, b) => b.createdAt - a.createdAt)));
+app.get('/api/admin/sarees', requireAdmin, (req, res) => res.json(store.list(true).sort((a, b) => b.createdAt - a.createdAt)));
 app.get('/api/admin/summary', requireAdmin, (req, res) => res.json(store.summary()));
 app.get('/api/admin/stock-log', requireAdmin, (req, res) => res.json(store.log(int(req.query.limit, 1) || 100)));
 
@@ -185,7 +185,7 @@ app.post('/api/sarees/:id/sold', requireAdmin, wrap(async (req, res) => {
 
 const csvCell = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
 app.get('/api/admin/export.csv', requireAdmin, (req, res) => {
-  const rows = store.list().sort((a, b) => a.sku.localeCompare(b.sku));
+  const rows = store.list(true).sort((a, b) => a.sku.localeCompare(b.sku));
   const head = ['SKU', 'Name', 'Collection', 'Fabric', 'Colour', 'Price', 'MRP', 'Cost', 'Stock', 'Status'];
   const body = rows.map((s) => [s.sku, s.name, s.collection, s.fabric, s.colour, s.price, s.mrp, s.cost, s.stock, s.sold ? 'Sold out' : 'Available']);
   res.type('text/csv').set('Content-Disposition', 'attachment; filename="ms-silks-inventory.csv"')
