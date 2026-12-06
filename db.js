@@ -106,7 +106,7 @@ function openDb(dir, legacyJson) {
     },
   };
 
-  // One-time: import the old sarees.json (also what scripts/migrate-from-blob.js produces)
+  // One-time: import the old sarees.json
   if (legacyJson && fs.existsSync(legacyJson) && !q.count.get().n) {
     const old = JSON.parse(fs.readFileSync(legacyJson, 'utf8'));
     old.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));

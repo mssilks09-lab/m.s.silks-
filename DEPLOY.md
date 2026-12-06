@@ -10,12 +10,7 @@ No domain yet? Use `_` instead: `bash setup.sh _ "YourStrongAdminPassword"` and 
 
 Domain: in Hostinger DNS add **A record** `@` and `www` -> SERVER-IP *before* running (so HTTPS can be issued).
 
-## 2. Move your current Vercel products onto the server (once)
-    cd /var/www/ms-silks
-    BLOB_READ_WRITE_TOKEN=<token from Vercel > Storage > Blob> node scripts/migrate-from-blob.js
-    pm2 restart ms-silks     # imports them into the database
-
-## 3. Updating later
+## 2. Updating later
 Push to GitHub, then on the server:
 
     bash /var/www/ms-silks/deploy/update.sh
