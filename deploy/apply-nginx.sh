@@ -9,7 +9,8 @@ echo "$DOMAIN" > /etc/ms-silks-domain
 SITE=/etc/nginx/sites-available/ms-silks
 BAK=$(mktemp -d); cp -a "$SITE" "$BAK/site" 2>/dev/null || true
 
-mkdir -p /etc/nginx/snippets /var/www/html
+mkdir -p /etc/nginx/snippets /var/www/html /var/cache/nginx/ms
+chown -R www-data:www-data /var/cache/nginx 2>/dev/null || true
 install -m 644 "$APP/deploy/nginx/http-context.conf" /etc/nginx/conf.d/ms-silks.conf
 install -m 644 "$APP/deploy/nginx/app.conf"          /etc/nginx/snippets/ms-silks-app.conf
 install -m 644 "$APP/deploy/nginx/proxy.conf"        /etc/nginx/snippets/ms-silks-proxy.conf
