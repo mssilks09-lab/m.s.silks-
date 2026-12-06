@@ -13,6 +13,7 @@ Domain: in Hostinger DNS add **A record** `@` and `www` -> SERVER-IP *before* ru
 ## 2. Move your current Vercel products onto the server (once)
     cd /var/www/ms-silks
     BLOB_READ_WRITE_TOKEN=<token from Vercel > Storage > Blob> node scripts/migrate-from-blob.js
+    pm2 restart ms-silks     # imports them into the database
 
 ## 3. Updating later
 Push to GitHub, then on the server:
@@ -21,7 +22,8 @@ Push to GitHub, then on the server:
 
 ## Good to know
 - Admin panel: `/admin`. Password is in `/var/www/ms-silks/.env` (`ADMIN_PASSWORD`); change it, then `pm2 restart ms-silks --update-env`.
-- Sarees + photos live in `/var/lib/ms-silks` (outside git), so updates never erase them.
+- Database (SQLite file `ms-silks.db`) + photos live in `/var/lib/ms-silks` (outside git), so updates never erase them.
+- Admin has Products, Inventory (stock +/-, low-stock alerts, CSV export) and History tabs. Each saree gets an auto SKU (MSS0001...).
 - Backup: `bash /var/www/ms-silks/deploy/backup.sh` (add to cron if you like).
 - Logs: `pm2 logs ms-silks`. Status: `pm2 status`. Auto-restarts on crash and on reboot.
 - Firewall allows only SSH + web (80/443).

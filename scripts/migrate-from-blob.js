@@ -1,5 +1,6 @@
 // One-time: copy the live sarees + photos from Vercel Blob onto this server's disk.
 // Usage (on the VPS, after setup):  BLOB_READ_WRITE_TOKEN=xxxx node scripts/migrate-from-blob.js
+// Writes sarees.json + photos into DATA_DIR; restart the app afterwards (pm2 restart ms-silks) and it imports them into the database.
 // Safe to re-run. Does not delete anything in Blob.
 const fs = require('fs');
 const path = require('path');
@@ -8,7 +9,7 @@ const blob = require('@vercel/blob');
 const ROOT = path.join(__dirname, '..');
 try { process.loadEnvFile(path.join(ROOT, '.env')); } catch {}
 const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(ROOT, 'data'));
-const UPLOAD_DIR = process.env.DATA_DIR ? path.join(DATA_DIR, 'uploads') : path.join(ROOT, 'uploads');
+const UPLOAD_DIR = path.join(DATA_DIR, 'uploads');
 if (!process.env.BLOB_READ_WRITE_TOKEN) { console.error('Set BLOB_READ_WRITE_TOKEN first.'); process.exit(1); }
 
 (async () => {

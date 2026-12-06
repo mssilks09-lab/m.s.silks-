@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Admin · Upload Sarees | MS Silks</title>
+  <title>Admin · Inventory | MS Silks</title>
   <link rel="icon" href="/assets/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="/assets/favicon-32.png">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -57,6 +57,30 @@
     .stats div { flex: 1; min-width: 100px; background: var(--ivory); border: 1px solid var(--line); border-radius: 6px; padding: 10px 14px; }
     .stats b { display: block; font-size: 24px; font-weight: 500; color: var(--navy); }
     .stats span { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+    .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+    .tabs button { border: 0; background: none; padding: 10px 16px; font: inherit; font-size: 14px; color: var(--muted); border-bottom: 2px solid transparent; cursor: pointer; }
+    .tabs button.on { color: var(--navy); border-color: var(--gold); font-weight: 500; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 20px 0 0; grid-column: 1 / -1; }
+    .kpis div { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+    .kpis b { display: block; font-size: 24px; font-weight: 500; color: var(--navy); }
+    .kpis span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+    .kpis .warn b { color: var(--sold); }
+    .alert { grid-column: 1 / -1; background: #fdf3e1; border: 1px solid #ecd49b; border-radius: 8px; padding: 10px 14px; font-size: 14px; color: #7a5a12; }
+    table.inv { width: 100%; border-collapse: collapse; font-size: 14px; }
+    table.inv th { text-align: left; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 8px 6px; border-bottom: 1px solid var(--line); }
+    table.inv td { padding: 8px 6px; border-bottom: 1px solid #f0ece2; vertical-align: middle; }
+    table.inv img { width: 36px; height: 48px; object-fit: cover; border-radius: 3px; display: block; }
+    table.inv .num { text-align: right; white-space: nowrap; }
+    .stk { display: inline-flex; align-items: center; gap: 4px; }
+    .stk button { width: 28px; height: 28px; border: 1px solid var(--line); background: #fff; border-radius: 4px; font-size: 16px; line-height: 1; cursor: pointer; }
+    .stk button:hover { border-color: var(--navy); }
+    .stk input { width: 52px; text-align: center; padding: 5px 2px; border: 1px solid var(--line); border-radius: 4px; font: inherit; }
+    .tag.low { background: #fdf3e1; color: #9a6b00; }
+    .tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .tools .btn { padding: 8px 14px; }
+    .scroll { overflow-x: auto; }
+    .log td:first-child { color: var(--muted); white-space: nowrap; }
+    .pos { color: #2e7d32; } .neg { color: var(--sold); }
     @media (max-width: 960px) { .wrap { grid-template-columns: 1fr; } }
     @media (max-width: 520px) {
       .item { grid-template-columns: 56px 1fr; } .item-actions { grid-column: 1 / -1; justify-content: flex-start; }
@@ -93,6 +117,8 @@
 
   <!-- Dashboard -->
   <main class="container wrap" id="admin-view" hidden>
+    <div class="kpis" id="kpis"></div>
+    <div class="alert" id="low-alert" hidden></div>
     <section class="panel">
       <h2 id="form-title">Upload a Saree</h2>
       <p class="hint">Upload photos and details. It appears on the store immediately.</p>
@@ -106,10 +132,18 @@
           </div>
           <div class="previews" id="previews"></div>
         </div>
+        <div class="row2">
+          <div class="field"><label>SKU (auto if blank)</label><input name="sku" placeholder="MSS0001" maxlength="20"></div>
+          <div class="field"><label>Stock (pieces) *</label><input name="stock" type="number" min="0" step="1" value="1" required></div>
+        </div>
         <div class="field"><label>Saree Name *</label><input name="name" required placeholder="Vintage 01: Red Kanjeevaram Silk Saree With Gold Zari Border"></div>
         <div class="row2">
           <div class="field"><label>Price (₹) *</label><input name="price" type="number" min="0" step="1" required placeholder="45000"></div>
           <div class="field"><label>MRP (₹, optional)</label><input name="mrp" type="number" min="0" step="1" placeholder="52000"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Cost price (₹, private)</label><input name="cost" type="number" min="0" step="1" placeholder="30000"></div>
+          <div class="field"><label>Low-stock alert at</label><input name="low_stock" type="number" min="0" step="1" value="1"></div>
         </div>
         <div class="row2">
           <div class="field"><label>Collection</label><select name="collection" id="f-collection"></select></div>
@@ -127,16 +161,30 @@
     </section>
 
     <section class="panel">
-      <div class="stats">
-        <div><b id="st-total">0</b><span>Total sarees</span></div>
-        <div><b id="st-live">0</b><span>Available</span></div>
-        <div><b id="st-sold">0</b><span>Sold</span></div>
+      <div class="tabs" id="tabs">
+        <button class="on" data-tab="products">Products</button>
+        <button data-tab="inventory">Inventory</button>
+        <button data-tab="history">History</button>
       </div>
-      <div class="list-head">
-        <h2>Uploaded Sarees</h2>
-        <input id="filter" placeholder="Search…">
+      <div id="tab-products">
+        <div class="list-head"><h2>Sarees</h2><input id="filter" placeholder="Search name or SKU…"></div>
+        <div class="items" id="items"></div>
       </div>
-      <div class="items" id="items"></div>
+      <div id="tab-inventory" hidden>
+        <div class="list-head">
+          <h2>Inventory</h2>
+          <div class="tools">
+            <input id="inv-filter" placeholder="Search name or SKU…">
+            <select id="inv-show" style="padding:8px;border:1px solid var(--line);border-radius:4px;font:inherit"><option value="all">All</option><option value="low">Low / out</option><option value="in">In stock</option></select>
+            <button class="btn btn-outline" id="export" style="color:var(--navy);border-color:var(--navy)">Export CSV</button>
+          </div>
+        </div>
+        <div class="scroll"><table class="inv"><thead><tr><th></th><th>SKU</th><th>Name</th><th class="num">Price</th><th class="num">Stock</th></tr></thead><tbody id="inv-rows"></tbody></table></div>
+      </div>
+      <div id="tab-history" hidden>
+        <div class="list-head"><h2>Stock history</h2></div>
+        <div class="scroll"><table class="inv log"><thead><tr><th>When</th><th>Saree</th><th class="num">Change</th><th class="num">Stock</th><th>Reason</th></tr></thead><tbody id="log-rows"></tbody></table></div>
+      </div>
     </section>
   </main>
 
@@ -208,6 +256,7 @@
     function resetForm() {
       editingId = null;
       $('saree-form').reset();
+      $('saree-form').stock.value = 1; $('saree-form').low_stock.value = 1;
       setFiles([]);
       $('form-title').textContent = 'Upload a Saree';
       $('submit-btn').textContent = 'Upload Saree';
@@ -241,23 +290,30 @@
       $('submit-btn').disabled = false;
     };
 
+    const inr = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
     async function loadList() {
-      sarees = await fetch('/api/sarees?sort=new').then((r) => r.json());
-      $('st-total').textContent = sarees.length;
-      $('st-sold').textContent = sarees.filter((s) => s.sold).length;
-      $('st-live').textContent = sarees.filter((s) => !s.sold).length;
-      renderList();
+      const [list, sum] = await Promise.all([api('/api/admin/sarees'), api('/api/admin/summary')]);
+      sarees = list;
+      $('kpis').innerHTML = [
+        [sum.products, 'Products'], [sum.available, 'Available'], [sum.sold + ' / ' + sum.out, 'Sold / out of stock'],
+        [sum.units, 'Pieces in stock'], [inr(sum.stockValue), 'Stock value (sale)'], [inr(sum.costValue), 'Stock value (cost)'],
+      ].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
+      $('low-alert').hidden = !sum.low.length;
+      $('low-alert').innerHTML = '⚠ Low stock: ' + sum.low.map((x) => `${esc(x.name)} (${x.stock} left)`).join(' · ');
+      renderList(); renderInv();
+      if (!$('tab-history').hidden) loadLog();
     }
+    const match = (s, f) => !f || s.name.toLowerCase().includes(f) || s.sku.toLowerCase().includes(f);
     function renderList() {
       const f = $('filter').value.toLowerCase();
-      const list = sarees.filter((s) => s.name.toLowerCase().includes(f));
+      const list = sarees.filter((s) => match(s, f));
       $('items').innerHTML = list.length ? list.map((s) => `
         <div class="item">
           <img src="${esc(s.images[0])}" alt="">
           <div>
             <h4>${esc(s.name)}</h4>
-            <small>${rupee(s.price)} · ${esc([s.collection, s.fabric, s.colour].filter(Boolean).join(' · '))}</small>
-            <span class="tag ${s.sold ? 'sold' : ''}">${s.sold ? 'Sold' : 'Available'}</span>
+            <small>${esc(s.sku)} · ${rupee(s.price)} · ${esc([s.collection, s.fabric, s.colour].filter(Boolean).join(' · '))}</small>
+            <span class="tag ${s.sold ? 'sold' : ''}">${s.sold ? 'Sold' : 'Available · ' + s.stock}</span>
           </div>
           <div class="item-actions">
             <button data-act="view" data-id="${s.id}">View</button>
@@ -269,6 +325,55 @@
     }
     $('filter').oninput = renderList;
 
+    // ---- Inventory tab ----
+    function renderInv() {
+      const f = $('inv-filter').value.toLowerCase(), show = $('inv-show').value;
+      const list = sarees.filter((s) => match(s, f) && (show === 'all' || (show === 'low' ? s.stock <= s.low_stock : s.stock > 0)))
+        .sort((a, b) => a.stock - b.stock);
+      $('inv-rows').innerHTML = list.length ? list.map((s) => `
+        <tr data-id="${s.id}">
+          <td><img src="${esc(s.images[0])}" alt=""></td>
+          <td>${esc(s.sku)}</td>
+          <td>${esc(s.name)}${s.stock <= 0 ? ' <span class="tag sold">Out</span>' : s.stock <= s.low_stock ? ' <span class="tag low">Low</span>' : ''}</td>
+          <td class="num">${rupee(s.price)}</td>
+          <td class="num"><span class="stk"><button data-d="-1">−</button><input type="number" min="0" value="${s.stock}" aria-label="Stock"><button data-d="1">+</button></span></td>
+        </tr>`).join('') : '<tr><td colspan="5" style="color:var(--muted);padding:20px">Nothing here.</td></tr>';
+    }
+    $('inv-filter').oninput = renderInv; $('inv-show').onchange = renderInv;
+    async function setStock(id, body) {
+      try { await api('/api/sarees/' + id + '/stock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); }
+      catch (err) { alert(err.message); }
+      loadList();
+    }
+    $('inv-rows').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-d]');
+      if (b) setStock(b.closest('tr').dataset.id, { delta: Number(b.dataset.d), reason: Number(b.dataset.d) > 0 ? 'Restocked' : 'Sold / removed' });
+    });
+    $('inv-rows').addEventListener('change', (e) => {
+      if (e.target.matches('input')) setStock(e.target.closest('tr').dataset.id, { set: Number(e.target.value) || 0, reason: 'Stock count' });
+    });
+    $('export').onclick = async () => {
+      const r = await fetch('/api/admin/export.csv', { headers: { Authorization: 'Bearer ' + token } });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(await r.blob()); a.download = 'ms-silks-inventory.csv'; a.click();
+    };
+
+    // ---- History tab ----
+    async function loadLog() {
+      const rows = await api('/api/admin/stock-log?limit=150');
+      $('log-rows').innerHTML = rows.map((r) => `
+        <tr><td>${new Date(r.at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</td><td>${esc(r.saree_name)}</td>
+        <td class="num ${r.delta >= 0 ? 'pos' : 'neg'}">${r.delta > 0 ? '+' : ''}${r.delta}</td><td class="num">${r.stock_after}</td><td>${esc(r.reason)}</td></tr>`).join('')
+        || '<tr><td colspan="5" style="color:var(--muted);padding:20px">No stock activity yet.</td></tr>';
+    }
+
+    $('tabs').addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('on', x === b));
+      ['products', 'inventory', 'history'].forEach((t) => ($('tab-' + t).hidden = t !== b.dataset.tab));
+      if (b.dataset.tab === 'history') loadLog();
+    });
+
     $('items').addEventListener('click', async (e) => {
       const b = e.target.closest('button');
       if (!b) return;
@@ -278,7 +383,7 @@
       if (act === 'edit') {
         editingId = s.id;
         const form = $('saree-form');
-        ['name', 'price', 'mrp', 'collection', 'fabric', 'colour', 'description'].forEach((k) => (form[k].value = s[k] || ''));
+        ['sku', 'name', 'price', 'mrp', 'cost', 'stock', 'low_stock', 'collection', 'fabric', 'colour', 'description'].forEach((k) => (form[k].value = s[k] || ''));
         form.sold.checked = s.sold;
         files = [];
         $('previews').innerHTML = s.images.map((src) => `<div><img src="${esc(src)}" alt=""></div>`).join('');
@@ -298,9 +403,8 @@
         return loadList();
       }
       if (act === 'sold') {
-        const fd = new FormData();
-        Object.entries({ ...s, sold: !s.sold }).forEach(([k, v]) => k !== 'images' && fd.append(k, v));
-        try { await api('/api/sarees/' + s.id, { method: 'PUT', body: fd }); } catch (err) { return alert(err.message); }
+        try { await api('/api/sarees/' + s.id + '/sold', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sold: !s.sold }) }); }
+        catch (err) { return alert(err.message); }
         loadList();
       }
     });

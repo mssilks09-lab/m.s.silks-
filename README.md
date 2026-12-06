@@ -14,7 +14,7 @@ Change WhatsApp number / phone / email in `public/js/common.js` (`SHOP`).
 
 ## Where things live
 - `server.js`: Express API + image uploads (multer)
-- `data/sarees.json` + `uploads/`: local storage (on the VPS: `DATA_DIR`, see DEPLOY.md)
+- `db.js`: SQLite database (products, stock, stock history); file + photos in `DATA_DIR` (default `data/`)
 - `public/assets/`: logo, favicon set (from the MS Silks logo)
 
 Hosting on a VPS: see [DEPLOY.md](DEPLOY.md).

@@ -32,7 +32,6 @@ ADMIN_PASSWORD=$PASS
 DATA_DIR=$DATA
 ENV
 chmod 600 .env
-[ -f "$DATA/sarees.json" ] || echo '[]' > "$DATA/sarees.json"
 npm ci --omit=dev
 pm2 start ecosystem.config.js
 pm2 save
