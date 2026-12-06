@@ -5,7 +5,7 @@
 set -euo pipefail
 DOMAIN="${1:-_}"; PASS="${2:?Give the admin password as 2nd argument}"
 APP=/var/www/ms-silks; DATA=/var/lib/ms-silks
-REPO=https://github.com/mssilks09-lab/m.s.silks.git
+REPO=https://github.com/mssilks09-lab/m.s.silks-.git
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -y

@@ -3,7 +3,7 @@
 ## 1. One-time setup (about 3 minutes)
 In Hostinger hPanel: VPS -> your KVM 2 -> choose **Ubuntu 24.04 (plain OS)**. Open the **Browser terminal** (or `ssh root@SERVER-IP`) and run:
 
-    curl -fsSL https://raw.githubusercontent.com/mssilks09-lab/m.s.silks/main/deploy/setup-vps.sh -o setup.sh
+    curl -fsSL https://raw.githubusercontent.com/mssilks09-lab/m.s.silks-/main/deploy/setup-vps.sh -o setup.sh
     bash setup.sh yourdomain.com "YourStrongAdminPassword"
 
 No domain yet? Use `_` instead: `bash setup.sh _ "YourStrongAdminPassword"` and open `http://SERVER-IP`.
