@@ -5,12 +5,22 @@ const fs = require('fs');
 const crypto = require('crypto');
 const blob = require('@vercel/blob');
 
+const ROOT = __dirname;
+// VPS: settings come from .env (never committed). Vercel/local: real env vars.
+try { process.loadEnvFile(path.join(ROOT, '.env')); } catch { /* no .env file, fine */ }
+
 const PORT = process.env.PORT || 3000;
+const IS_PROD = process.env.NODE_ENV === 'production';
+if (IS_PROD && !process.env.ADMIN_PASSWORD) {
+  console.error('ADMIN_PASSWORD is not set. Add it to .env before starting in production.');
+  process.exit(1);
+}
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'mssilks@123';
 
-const ROOT = __dirname;
-const DATA_FILE = path.join(ROOT, 'data', 'sarees.json');
-const UPLOAD_DIR = path.join(ROOT, 'uploads');
+// DATA_DIR keeps sarees + photos OUTSIDE the git folder so deploys/updates never touch them.
+const DATA_DIR = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : null;
+const DATA_FILE = DATA_DIR ? path.join(DATA_DIR, 'sarees.json') : path.join(ROOT, 'data', 'sarees.json');
+const UPLOAD_DIR = DATA_DIR ? path.join(DATA_DIR, 'uploads') : path.join(ROOT, 'uploads');
 
 // On Vercel the filesystem is read-only, so data + photos live in Vercel Blob when a token is set.
 // Without a token (plain local run) everything stays in data/ and uploads/.
@@ -35,7 +45,12 @@ async function readSarees() {
 }
 async function writeSarees(list) {
   const json = JSON.stringify(list, null, 2);
-  if (!USE_BLOB) return fs.writeFileSync(DATA_FILE, json);
+  if (!USE_BLOB) {
+    // write to a temp file then rename, so a crash can never leave a half-written sarees.json
+    const tmp = DATA_FILE + '.tmp';
+    fs.writeFileSync(tmp, json);
+    return fs.renameSync(tmp, DATA_FILE);
+  }
   await blob.put(BLOB_PREFIX + String(Date.now()).padStart(15, '0') + '.json', json, {
     access: 'public', addRandomSuffix: false, contentType: 'application/json',
   });
@@ -82,8 +97,11 @@ async function removeFiles(images = []) {
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
 const app = express();
+app.set('trust proxy', 1);
+app.disable('x-powered-by');
+app.get('/health', (req, res) => res.json({ ok: true }));
 app.use(express.json());
-app.use('/uploads', express.static(UPLOAD_DIR));
+app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: '30d', immutable: true }));
 app.use(express.static(path.join(ROOT, 'public'), { extensions: ['html'] }));
 
 app.post('/api/admin/login', (req, res) => {
@@ -159,12 +177,12 @@ app.post('/api/sarees', requireAdmin, upload.array('images', 8), wrap(async (req
 }));
 
 app.put('/api/sarees/:id', requireAdmin, upload.array('images', 8), wrap(async (req, res) => {
-  const list = await readSarees();
+  const images = await imagesFrom(req);
+  const list = await readSarees(); // read after the slow image work so we never save a stale list
   const saree = list.find((s) => s.id === req.params.id);
   if (!saree) return res.status(404).json({ error: 'Not found' });
   Object.assign(saree, fieldsFrom(req.body));
   let old = [];
-  const images = await imagesFrom(req);
   if (images.length) {
     old = saree.images.filter((img) => !images.includes(img));
     saree.images = images;
@@ -193,7 +211,8 @@ app.use('/api', (err, req, res, next) => {
 if (require.main === module) {
   app.listen(PORT, () => {
     console.log(`MS Silks running:  http://localhost:${PORT}`);
-    console.log(`Admin panel:       http://localhost:${PORT}/admin   (password: ${ADMIN_PASSWORD})`);
+    console.log(`Admin panel:       http://localhost:${PORT}/admin`);
+    console.log(`Storage:           ${USE_BLOB ? 'Vercel Blob' : DATA_FILE}`);
   });
 }
 
