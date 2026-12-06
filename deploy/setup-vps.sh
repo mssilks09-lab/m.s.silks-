@@ -9,11 +9,16 @@ REPO=https://github.com/mssilks09-lab/m.s.silks-.git
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -y
-apt-get install -y curl git nginx ufw ca-certificates
-if ! command -v node >/dev/null || [ "$(node -p 'process.versions.node.split(".")[0]')" -lt 20 ]; then
-  curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
-  apt-get install -y nodejs
+apt-get install -y curl git nginx ufw ca-certificates xz-utils
+# Node 22 straight from nodejs.org (works on any Ubuntu version, including brand-new ones)
+if ! command -v node >/dev/null || [ "$(node -p 'process.versions.node.split(".")[0]')" -lt 22 ]; then
+  ARCH=$(uname -m | sed 's/x86_64/x64/; s/aarch64/arm64/')
+  VER=$(curl -fsSL https://nodejs.org/dist/latest-v22.x/SHASUMS256.txt | grep -o "node-v22[0-9.]*-linux-$ARCH.tar.xz" | head -1)
+  curl -fsSL "https://nodejs.org/dist/latest-v22.x/$VER" -o /tmp/node.tar.xz
+  tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1
+  rm /tmp/node.tar.xz
 fi
+node -v
 command -v pm2 >/dev/null || npm install -g pm2
 
 # 1GB swap so npm/node never run out of memory
