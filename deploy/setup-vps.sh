@@ -54,4 +54,5 @@ if [ "$DOMAIN" != "_" ]; then
     && bash "$APP/deploy/apply-nginx.sh" "$DOMAIN" \
     || echo "HTTPS failed: check the domain's A records point to this server, then re-run this script"
 fi
+bash "$APP/deploy/harden.sh" || echo "Hardening step reported a problem; the site itself is running."
 echo "DONE. Check: curl http://127.0.0.1:3000/health"

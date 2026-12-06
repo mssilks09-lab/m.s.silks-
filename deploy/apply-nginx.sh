@@ -13,6 +13,7 @@ mkdir -p /etc/nginx/snippets /var/www/html
 install -m 644 "$APP/deploy/nginx/http-context.conf" /etc/nginx/conf.d/ms-silks.conf
 install -m 644 "$APP/deploy/nginx/app.conf"          /etc/nginx/snippets/ms-silks-app.conf
 install -m 644 "$APP/deploy/nginx/proxy.conf"        /etc/nginx/snippets/ms-silks-proxy.conf
+install -m 644 "$APP/deploy/nginx/security.conf"     /etc/nginx/snippets/ms-silks-sec.conf
 
 # Let nginx handle many simultaneous visitors
 NG=/etc/nginx/nginx.conf

@@ -22,3 +22,9 @@ Push to GitHub, then on the server:
 - Backup: `bash /var/www/ms-silks/deploy/backup.sh` (add to cron if you like).
 - Logs: `pm2 logs ms-silks`. Status: `pm2 status`. Auto-restarts on crash and on reboot.
 - Firewall allows only SSH + web (80/443).
+
+## Security
+- HTTPS only (HSTS), security headers + CSP, nginx rate limits, fail2ban (SSH + admin login), automatic security updates.
+- App runs as limited user `mssilks` (not root) and listens on 127.0.0.1 only; firewall allows only SSH + web.
+- Admin login token expires after 12 hours; uploads accept only real JPG/PNG/WEBP/GIF files.
+- Check bans: `fail2ban-client status ms-silks-login`

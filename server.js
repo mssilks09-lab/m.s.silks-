@@ -29,19 +29,35 @@ const upload = multer({
   fileFilter: (req, file, cb) => cb(null, /^image\/(jpeg|png|webp|gif)$/.test(file.mimetype)),
 });
 
+// Trust the file's real bytes, not the name or the browser-declared type
+function imageType(b) {
+  if (b.length > 12 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return '.jpg';
+  if (b.length > 12 && b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return '.png';
+  if (b.length > 12 && b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP') return '.webp';
+  if (b.length > 12 && /^GIF8[79]a/.test(b.toString('ascii', 0, 6))) return '.gif';
+  return null;
+}
 function saveImages(files = []) {
   return files.map((f) => {
-    const name = Date.now() + '-' + crypto.randomBytes(4).toString('hex') + (path.extname(f.originalname).toLowerCase() || '.jpg');
+    const ext = imageType(f.buffer);
+    if (!ext) throw Object.assign(new Error('Only real JPG, PNG, WEBP or GIF images are allowed'), { status: 400 });
+    const name = Date.now() + '-' + crypto.randomBytes(4).toString('hex') + ext;
     fs.writeFileSync(path.join(UPLOAD_DIR, name), f.buffer);
     return '/uploads/' + name;
   });
 }
 
-// Stateless admin token (derived from the password) so it works across serverless instances
-const ADMIN_TOKEN = crypto.createHmac('sha256', ADMIN_PASSWORD).update('ms-silks-admin').digest('hex');
+// Signed admin token that expires after 12 hours (stateless, so it works across both processes)
+const SECRET = crypto.createHmac('sha256', ADMIN_PASSWORD).update('ms-silks-admin-v2').digest();
+const sign = (exp) => crypto.createHmac('sha256', SECRET).update(String(exp)).digest('hex');
+const makeToken = () => { const exp = Date.now() + 12 * 3600 * 1000; return exp + '.' + sign(exp); };
+function validToken(t) {
+  const [exp, sig] = String(t).split('.');
+  return !!sig && Number(exp) > Date.now() && same(sig, sign(exp));
+}
 function requireAdmin(req, res, next) {
   const token = (req.headers.authorization || '').replace('Bearer ', '');
-  if (!same(token, ADMIN_TOKEN)) return res.status(401).json({ error: 'Unauthorized' });
+  if (!validToken(token)) return res.status(401).json({ error: 'Unauthorized' });
   next();
 }
 
@@ -69,7 +85,11 @@ const app = express();
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
 app.get('/health', (req, res) => res.json({ ok: true }));
-app.use(express.json());
+app.use((req, res, next) => {
+  res.set({ 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'strict-origin-when-cross-origin' });
+  next();
+});
+app.use(express.json({ limit: '100kb' }));
 app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: '30d', immutable: true }));
 app.use(express.static(path.join(ROOT, 'public'), { extensions: ['html'] }));
 
@@ -84,7 +104,7 @@ app.post('/api/admin/login', (req, res) => {
     return res.status(401).json({ error: 'Wrong password' });
   }
   attempts.delete(req.ip);
-  res.json({ token: ADMIN_TOKEN });
+  res.json({ token: makeToken() });
 });
 
 const publicView = ({ cost, low_stock, ...s }) => s; // never expose purchase cost to shoppers
@@ -207,11 +227,12 @@ app.get('/api/admin/export.csv', requireAdmin, (req, res) => {
 app.use('/api', (err, req, res, next) => {
   console.error(err);
   const tooBig = err.code === 'LIMIT_FILE_SIZE' || err.type === 'entity.too.large';
-  res.status(tooBig ? 413 : 500).json({ error: tooBig ? 'Image too large, please use a smaller photo' : 'Server error: ' + err.message });
+  if (err.status === 400) return res.status(400).json({ error: err.message });
+  res.status(tooBig ? 413 : 500).json({ error: tooBig ? 'Image too large, please use a smaller photo' : 'Something went wrong, please try again' });
 });
 
 if (require.main === module) {
-  app.listen(PORT, () => {
+  app.listen(PORT, process.env.HOST || '127.0.0.1', () => {
     console.log(`MS Silks running:  http://localhost:${PORT}`);
     console.log(`Admin panel:       http://localhost:${PORT}/admin`);
     console.log(`Database:          ${path.join(DATA_DIR, 'ms-silks.db')}`);
