@@ -18,6 +18,9 @@ install -m 644 "$APP/deploy/nginx/security.conf"     /etc/nginx/snippets/ms-silk
 # Let nginx handle many simultaneous visitors
 NG=/etc/nginx/nginx.conf
 sed -i 's/worker_connections [0-9]*;/worker_connections 4096;/' $NG
+# hide nginx version (only if the distro config doesn't already)
+grep -Eq '^[[:space:]]*server_tokens' $NG || sed -i '0,/^http {/s//http {
+    server_tokens off;/' $NG
 grep -q worker_rlimit_nofile $NG || sed -i '1i worker_rlimit_nofile 16384;' $NG
 
 CERT=/etc/letsencrypt/live/$DOMAIN/fullchain.pem
