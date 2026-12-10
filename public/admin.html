@@ -299,7 +299,11 @@
         [sum.units, 'Pieces in stock'], [inr(sum.stockValue), 'Stock value (sale)'], [inr(sum.costValue), 'Stock value (cost)'],
       ].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
       $('low-alert').hidden = !sum.low.length;
-      $('low-alert').innerHTML = '⚠ Low stock: ' + sum.low.map((x) => `${esc(x.name)} (${x.stock} left)`).join(' · ');
+      $('low-alert').innerHTML = `⚠ <b>${sum.low.length} item${sum.low.length === 1 ? '' : 's'} low on stock.</b> `
+        + sum.low.slice(0, 5).map((x) => `${esc(x.sku)} (${x.stock} left)`).join(' · ')
+        + (sum.low.length > 5 ? ` · +${sum.low.length - 5} more` : '')
+        + ' · <a href="#" id="low-view" style="color:inherit;text-decoration:underline">View in Inventory</a>';
+      $('low-view').onclick = (e) => { e.preventDefault(); document.querySelector('[data-tab="inventory"]').click(); $('inv-show').value = 'low'; renderInv(); };
       renderList(); renderInv();
       if (!$('tab-history').hidden) loadLog();
     }

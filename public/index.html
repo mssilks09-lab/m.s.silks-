@@ -100,7 +100,7 @@
       const [main, alt] = s.images;
       return `<article class="card ${s.sold ? 'is-sold' : ''}">
         <a href="${productUrl(s)}" class="card-media">
-          ${s.sold ? '<span class="badge-sold">Sold</span>' : ''}
+          <span class="badge-${s.sold ? 'sold' : 'avail'}">${s.sold ? 'Sold' : 'Available'}</span>
           <img class="main" src="${esc(main)}" alt="${esc(s.name)}" loading="lazy">
           ${alt ? `<img class="alt" src="${esc(alt)}" alt="" loading="lazy">` : ''}
         </a>

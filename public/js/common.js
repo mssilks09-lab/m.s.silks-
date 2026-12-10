@@ -4,12 +4,14 @@ const SHOP = {
   whatsapp: '918610702885',
   phone: '+91 86107 02885',
   email: 'mssilks09@gmail.com',
-  address: 'Chennai, Tamil Nadu, India',
+  address: 'M.S Silks, 458/2A3, Indira Nagar, Thirubuvanam, Kumbakonam, Tamil Nadu 612103',
+  mapUrl: 'https://maps.app.goo.gl/siHRpP8925SEsfYg7',
+  mapEmbed: 'https://maps.google.com/maps?q=M.S+SILKS,+458/2A3,+Indira+Nagar,+Tirubuvanam,+Thiruvidaimaruthur,+Tamil+Nadu+612103&output=embed',
   instagram: 'https://www.instagram.com/m.s_silks/',
   instagramHandle: '@m.s_silks',
 };
 
-const COLLECTIONS = ['MS Vintage', 'MS Curated', 'Dhoti', 'Pavadai Sattai'];
+const COLLECTIONS = ['Bridal Pure Silk Saree', 'MS Vintage', 'MS Curated', 'Dhoti', 'Pavadai Sattai'];
 const FABRICS = ['Kanjeevaram Silk', 'Banarasi Silk', 'Tussar Silk', 'Soft Silk', 'Mysore Silk', 'Thirubuvanam Pattu', 'Organza', 'Linen', 'Cotton', 'Georgette', 'Crepe'];
 const COLOURS = {
   Green: '#2e7d32', Black: '#111', 'Dark Blue': '#1a237e', Orange: '#ef6c00', Red: '#b71c1c', Maroon: '#6d1a1a',
@@ -72,12 +74,14 @@ function renderFooter() {
       </div>
       <div><h4>Collections</h4><ul>${COLLECTIONS.map((c) => `<li><a href="/?collection=${encodeURIComponent(c)}">${esc(c)}</a></li>`).join('')}</ul></div>
       <div><h4>Information</h4><ul>
-        <li><a href="#">About Us</a></li><li><a href="#">Terms &amp; Conditions</a></li><li><a href="#">Privacy Policy</a></li>
-        <li><a href="#">Delivery Information</a></li><li><a href="#">Return Policy</a></li></ul></div>
+        <li><a href="/privacy-policy">Privacy Policy</a></li><li><a href="/return-policy">Return Policy</a></li>
+        <li><a href="${SHOP.mapUrl}" target="_blank" rel="noopener">Find Our Shop</a></li></ul></div>
       <div><h4>Contact</h4><ul>
-        <li>${esc(SHOP.address)}</li><li><a href="tel:${SHOP.phone.replace(/\s/g, '')}">${esc(SHOP.phone)}</a></li>
+        <li>${esc(SHOP.address)}</li><li><a href="${SHOP.mapUrl}" target="_blank" rel="noopener">View on Google Maps &rarr;</a></li><li><a href="tel:${SHOP.phone.replace(/\s/g, '')}">${esc(SHOP.phone)}</a></li>
         <li><a href="mailto:${SHOP.email}">${esc(SHOP.email)}</a></li></ul></div>
     </div>
+    <div class="container shop-map"><h4>Visit Our Shop · Thirubuvanam, Kumbakonam</h4>
+      <iframe title="MS Silks shop location" src="${SHOP.mapEmbed}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
     <div class="footer-bottom">MS Silks · The Handloom Heritage © ${new Date().getFullYear()}</div>
   </footer>
   <a class="wa-float" href="${waLink('Hi MS Silks!')}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">${ICONS.whatsapp}</a>`;
